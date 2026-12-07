@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "node scripts/serve.mjs",
     "new": "node scripts/new.mjs",
-    "catalog": "node scripts/catalog.mjs"
+    "catalog": "node scripts/catalog.mjs",
+    "deploy": "npm run catalog && rsync -avz --delete --exclude='.DS_Store' --exclude='entries/_template/' web/ ubuntu@43.130.250.36:/var/www/lab/"
   },
   "engines": {
     "node": ">=18"
