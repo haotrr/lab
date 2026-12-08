@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Margin Mind · Lab</title>
+    <link rel="stylesheet" href="../../shared/base.css" />
+    <link rel="stylesheet" href="../../shared/entry.css" />
+    <style>
+      .stage {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: calc(100dvh - 53px);
+        padding: 40px 24px 56px;
+        background: linear-gradient(0deg, #f2f2f2, #fdfdfd);
+        color: #1f1f1f;
+        font-family: "Avenir Next", Avenir, "Century Gothic", "PingFang SC", sans-serif;
+        font-weight: 400;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .sheet {
+        display: grid;
+        grid-template-columns: minmax(0, 34rem) 280px;
+        gap: 28px;
+        align-items: start;
+        width: min(100%, 920px);
+      }
+
+      .page {
+        padding: 28px 26px 24px;
+        border-radius: 28px;
+        background: #fff;
+        box-shadow: 0 0 0 1px rgba(20, 20, 20, 0.06);
+      }
+
+      .kicker {
+        margin: 0 0 16px;
+        color: rgba(20, 20, 20, 0.62);
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .lines {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .line {
+        width: 100%;
+        margin: 0;
+        padding: 6px 8px;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        color: #1f1f1f;
+        font: inherit;
+        font-size: 20px;
+        line-height: 1.5;
+        text-align: left;
+        cursor: pointer;
+      }
+
+      .line[aria-pressed="true"] {
+        background: #d3def6;
+      }
+
+      .deeper {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 40px;
+        margin-top: 22px;
+        padding: 0 16px;
+        border: 0;
+        border-radius: 999px;
+        background: #232323;
+        color: #fff;
+        font: inherit;
+        font-size: 15px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      .deeper[aria-expanded="true"] {
+        background: #232323;
+      }
+
+      .deeper svg {
+        width: 16px;
+        height: 16px;
+        fill: currentColor;
+      }
+
+      .companion {
+        margin: 16px 0 0;
+        color: #3b6fd9;
+        font-size: 18px;
+        line-height: 1.58;
+      }
+
+      .margin {
+        position: relative;
+        min-height: 100%;
+      }
+
+      .mind {
+        width: 280px;
+        padding: 16px 14px 12px;
+        border-radius: 18px;
+        background: #fff;
+        box-shadow:
+          0 6px 32px rgba(0, 0, 0, 0.09),
+          0 0 0 1px rgba(0, 0, 0, 0.03);
+      }
+
+      .mind.is-ready {
+        transition: transform 420ms cubic-bezier(0.23, 1, 0.32, 1);
+      }
+
+      .mind-name {
+        margin: 0;
+        padding: 0 6px;
+        color: #3a3a3a;
+        font-size: 15px;
+        font-weight: 700;
+      }
+
+      .mind-text,
+      .mind-extra,
+      .you {
+        margin: 12px 0 0;
+        padding: 0 6px;
+        color: #5a5a5a;
+        font-size: 15px;
+        line-height: 1.57;
+      }
+
+      .you {
+        color: #1f1f1f;
+      }
+
+      .you strong {
+        font-weight: 600;
+      }
+
+      .generate {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 36px;
+        margin-top: 14px;
+        border: 1px dashed #d6d6d6;
+        border-radius: 8px;
+        background: transparent;
+        color: #5a5a5a;
+        font: inherit;
+        font-size: 14px;
+        cursor: pointer;
+      }
+
+      .generate:hover {
+        background: #fafafa;
+      }
+
+      .composer {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 16px;
+      }
+
+      .icon-btn {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        border-radius: 50%;
+        font: inherit;
+        line-height: 1;
+        cursor: pointer;
+      }
+
+      .add {
+        border: 1px solid #c9c9c9;
+        background: #fff;
+        color: #5a5a5a;
+        font-size: 18px;
+      }
+
+      .field {
+        flex: 1;
+        min-width: 0;
+        height: 36px;
+        padding: 0 12px;
+        border: 0;
+        border-radius: 999px;
+        background: #f4f4f4;
+        color: #1f1f1f;
+        font: inherit;
+        font-size: 14px;
+      }
+
+      .field::placeholder {
+        color: #5a5a5a;
+      }
+
+      .send {
+        border: 0;
+        background: #e2e2e2;
+        color: #5a5a5a;
+        cursor: default;
+      }
+
+      .send.is-ready {
+        background: #3066d1;
+        color: #fff;
+        cursor: pointer;
+      }
+
+      .send svg {
+        width: 14px;
+        height: 14px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      @media (max-width: 800px) {
+        .sheet {
+          grid-template-columns: 1fr;
+        }
+
+        .mind {
+          width: 100%;
+        }
+
+        .line {
+          font-size: 18px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .mind.is-ready {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="entry-bar">
+      <a href="../../" aria-label="返回 Lab"><span aria-hidden="true">← </span>Lab</a>
+      <h1>Margin Mind</h1>
+    </nav>
+
+    <main class="stage">
+      <div class="sheet">
+        <article class="page">
+          <p class="kicker">Today</p>
+          <div class="lines" role="group" aria-label="日记">
+            <button class="line" type="button" aria-pressed="true">
+              今天的会开得很长。我说了几点，没有人接。
+            </button>
+            <button class="line" type="button" aria-pressed="false">
+              开始怀疑是不是不该开口，把想法留在自己这边更安全。
+            </button>
+            <button class="line" type="button" aria-pressed="false">
+              散会之后还在想那几分钟。不是生气，是空。
+            </button>
+          </div>
+          <button class="deeper" type="button" aria-expanded="false" aria-controls="companion">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2.2 13.1 8l5.7 1.2L13.1 10.4 12 16.2 10.9 10.4 5.2 9.2 10.9 8Z" />
+              <path d="m18.2 13.2.6 2.4 2.4.6-2.4.6-.6 2.4-.6-2.4-2.4-.6 2.4-.6Z" />
+            </svg>
+            <span class="deeper-label">再往下问</span>
+          </button>
+          <p class="companion" id="companion" hidden>
+            沉默被读成了否定。还有一种读法：那些话落在一个已经往前走的议程里。你要的是被接住，还是把那一点说完？
+          </p>
+        </article>
+
+        <div class="margin">
+          <aside class="mind" aria-live="polite">
+            <p class="mind-name"></p>
+            <p class="mind-text"></p>
+            <p class="mind-extra" hidden></p>
+            <p class="you" hidden></p>
+            <button class="generate" type="button">再写一条</button>
+            <form class="composer">
+              <button class="icon-btn add" type="button" aria-label="再加一个视角">+</button>
+              <input class="field" type="text" placeholder="写一句回应" autocomplete="off" />
+              <button class="icon-btn send" type="submit" aria-label="发送" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </button>
+            </form>
+          </aside>
+        </div>
+      </div>
+    </main>
+
+    <script type="module">
+      const notes = [
+        {
+          name: "第二视角",
+          text: "没人接，不一定是那句话没有价值。议程可能已经往前走了。你真正想被接住的是哪一句？",
+          extra: "如果只能把其中一句再讲一遍，你会选最短的那句，还是最在意的那句？",
+        },
+        {
+          name: "假设",
+          text: "“不该开口”把一次沉默写成了结论。如果这只是时机，而不是许可，下一句你会怎么起头？",
+          extra: "把“不该”换成“这次没赶上”，这句话还剩下多少分量？",
+        },
+        {
+          name: "身体",
+          text: "你写的是空，不是怒。空往往是能量用完了。今晚要补的是解释，还是休息？",
+          extra: "先离开这页十分钟，回来时如果还想写，就只写下一件最小的事。",
+        },
+      ];
+
+      const lines = [...document.querySelectorAll(".line")];
+      const card = document.querySelector(".mind");
+      const column = document.querySelector(".margin");
+      const name = document.querySelector(".mind-name");
+      const text = document.querySelector(".mind-text");
+      const extra = document.querySelector(".mind-extra");
+      const you = document.querySelector(".you");
+      const generate = document.querySelector(".generate");
+      const deeper = document.querySelector(".deeper");
+      const companion = document.querySelector("#companion");
+      const form = document.querySelector(".composer");
+      const field = document.querySelector(".field");
+      const send = document.querySelector(".send");
+      const narrow = matchMedia("(max-width: 800px)");
+      let current = 0;
+
+      function place() {
+        if (narrow.matches) {
+          card.style.transform = "";
+          return;
+        }
+        const line = lines[current];
+        const y = line.getBoundingClientRect().top - column.getBoundingClientRect().top;
+        card.style.transform = `translateY(${Math.max(0, y)}px)`;
+      }
+
+      function render(index) {
+        current = index;
+        const note = notes[index];
+        name.textContent = note.name;
+        text.textContent = note.text;
+        extra.textContent = note.extra;
+        extra.hidden = true;
+        you.hidden = true;
+        you.textContent = "";
+        field.value = "";
+        syncSend();
+        for (const [i, line] of lines.entries()) {
+          const on = i === index;
+          line.setAttribute("aria-pressed", String(on));
+        }
+        place();
+      }
+
+      function syncSend() {
+        const ready = field.value.trim().length > 0;
+        send.disabled = !ready;
+        send.classList.toggle("is-ready", ready);
+      }
+
+      lines.forEach((line, index) => {
+        line.addEventListener("click", () => render(index));
+      });
+
+      document.querySelector(".lines").addEventListener("keydown", (event) => {
+        if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+        event.preventDefault();
+        const delta = event.key === "ArrowDown" ? 1 : -1;
+        const next = (current + delta + lines.length) % lines.length;
+        render(next);
+        lines[next].focus();
+      });
+
+      generate.addEventListener("click", () => {
+        extra.hidden = !extra.hidden;
+      });
+
+      document.querySelector(".add").addEventListener("click", () => {
+        field.focus();
+      });
+
+      field.addEventListener("input", syncSend);
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const value = field.value.trim();
+        if (!value) return;
+        you.hidden = false;
+        you.replaceChildren();
+        const label = document.createElement("strong");
+        label.textContent = "你 ";
+        you.append(label, value);
+        field.value = "";
+        syncSend();
+      });
+
+      deeper.addEventListener("click", () => {
+        const open = deeper.getAttribute("aria-expanded") !== "true";
+        deeper.setAttribute("aria-expanded", String(open));
+        deeper.querySelector(".deeper-label").textContent = open ? "收起" : "再往下问";
+        companion.hidden = !open;
+        place();
+      });
+
+      narrow.addEventListener("change", place);
+      window.addEventListener("resize", place);
+      render(0);
+      requestAnimationFrame(() => card.classList.add("is-ready"));
+    </script>
+  </body>
+</html>

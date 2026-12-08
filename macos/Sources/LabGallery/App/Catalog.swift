@@ -27,5 +27,8 @@ struct Entry: Identifiable {
 enum Catalog {
     static let entries: [Entry] = [
         SpotlightCard.entry,
+        InkPaper.entry,
+        MarginMind.entry,
+        PromptFan.entry,
     ]
 }
