@@ -1,5 +1,38 @@
 [
   {
+    "slug": "ink-paper",
+    "title": "Ink Paper",
+    "summary": "浅灰纸面、幽灵渐变标题、胶囊按钮与磨砂悬浮按钮。",
+    "tags": [
+      "type",
+      "button",
+      "gradient"
+    ],
+    "created": "2026-12-08"
+  },
+  {
+    "slug": "margin-mind",
+    "title": "Margin Mind",
+    "summary": "整行淡蓝高亮，页边浮出批注卡，并可展开蓝色回信。",
+    "tags": [
+      "journal",
+      "card",
+      "highlight"
+    ],
+    "created": "2026-12-08"
+  },
+  {
+    "slug": "prompt-fan",
+    "title": "Prompt Fan",
+    "summary": "三张提示卡扇开，点击正面翻到问题。",
+    "tags": [
+      "card",
+      "motion",
+      "3d"
+    ],
+    "created": "2026-12-08"
+  },
+  {
     "slug": "dark-grain-texture",
     "title": "Dark Grain Texture",
     "summary": "暗色背景上的磨砂颗粒质感：低不透明度噪点层平铺，参考 blog.guoqi.dev。",
