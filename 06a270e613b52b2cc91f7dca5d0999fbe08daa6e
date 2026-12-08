@@ -1,0 +1,37 @@
+web/shared/base.css
+  s_ad9786a189f9b4::t_9dc161a2e2c4cc 14-18,31-34
+  s_ad9786a189f9b4::t_1bee333f780161 76,80-104
+  s_ad9786a189f9b4::t_b25215cc44d4fd 35
+  s_ad9786a189f9b4::t_44fc3331b599ac 105
+web/entries/dark-grain-texture/index.html
+  s_ad9786a189f9b4::t_2420b4f0a14b00 84,98,103
+  s_ad9786a189f9b4::t_d3060020633bd1 138,150,156-157,160
+web/index.html
+  s_ad9786a189f9b4::t_69e8e38550bbf7 119-122,124
+  s_ad9786a189f9b4::t_4f7eb9c1666b5c 18,20
+  s_ad9786a189f9b4::t_aab59aeac6c725 41-45,54,57,63-67
+  s_ad9786a189f9b4::t_4861a2cbdd5dc0 95
+web/shared/entry.css
+  s_ad9786a189f9b4::t_e5edcc539fb019 37-41
+  s_ad9786a189f9b4::t_998b01c45bcb49 19
+web/entries/spotlight-card/index.html
+  s_ad9786a189f9b4::t_2374bf72da876f 44,67-73
+  s_ad9786a189f9b4::t_a338e18cb8a307 78-79,85
+  s_ad9786a189f9b4::t_55bcafe13825a8 74
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "06a270e613b52b2cc91f7dca5d0999fbe08daa6e",
+  "prompts": {},
+  "sessions": {
+    "s_ad9786a189f9b4": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "d0814c59-5757-4e8a-b6b8-4d751400ba0b",
+        "model": "custom:magpie/oxml/Qwen4-35B-A3B-4bit"
+      },
+      "human_author": null
+    }
+  }
+}
