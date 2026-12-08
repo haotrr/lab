@@ -15,7 +15,9 @@
       header h1 {
         margin: 0;
         font-size: 28px;
+        font-weight: var(--font-weight-bold, 700);
         letter-spacing: -0.02em;
+        text-wrap: balance;
       }
 
       header p {
@@ -36,6 +38,11 @@
         border: 1px solid var(--border);
         border-radius: var(--radius-sm);
         background: var(--surface);
+        transition: border-color 150ms var(--ease-out);
+      }
+
+      .controls input:focus {
+        border-color: var(--accent);
       }
 
       .tag {
@@ -44,13 +51,20 @@
         border-radius: 999px;
         background: var(--surface);
         font-size: 13px;
+        font-weight: var(--font-weight-normal, 400);
         color: var(--text-muted);
         cursor: pointer;
+        transition: border-color 150ms var(--ease-out), color 150ms var(--ease-out);
       }
 
       .tag[aria-pressed="true"] {
         border-color: var(--accent);
         color: var(--accent);
+        font-weight: var(--font-weight-medium, 500);
+      }
+
+      .tag:active {
+        transform: scale(0.96);
       }
 
       .grid {
@@ -78,7 +92,7 @@
       }
 
       .card:active {
-        transform: scale(0.98);
+        transform: scale(0.96);
       }
 
       .card h2 {
@@ -102,7 +116,12 @@
       }
 
       .empty {
+        display: grid;
+        place-items: center;
+        gap: 8px;
+        padding: 48px 24px;
         color: var(--text-muted);
+        text-align: center;
       }
     </style>
   </head>

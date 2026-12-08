@@ -16,6 +16,7 @@ body {
 .entry-bar a {
   color: var(--text-muted);
   text-decoration: none;
+  transition: color 150ms var(--ease-out);
 }
 
 .entry-bar a:hover {
@@ -33,4 +34,9 @@ body {
   place-items: center;
   gap: 24px;
   padding: 48px 24px;
+  min-height: 50dvh;
+}
+
+h1, h2, h3 {
+  text-wrap: balance;
 }
