@@ -72,6 +72,12 @@
         transform: scale(0.96);
       }
 
+      @media (prefers-reduced-motion: reduce) {
+        .spotlight:active {
+          transform: none;
+        }
+      }
+
       .spotlight h2 {
         margin: 0 0 6px;
         font-size: 16px;
@@ -89,7 +95,7 @@
   </head>
   <body>
     <nav class="entry-bar">
-      <a href="../../">← Lab</a>
+      <a href="../../" aria-label="返回 Lab"><span aria-hidden="true">← </span>Lab</a>
       <h1>Spotlight Card</h1>
     </nav>
 

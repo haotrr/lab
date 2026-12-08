@@ -72,9 +72,37 @@ a {
   color: inherit;
 }
 
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/*
+ * Author `display` values must not defeat the hidden attribute.
+ * Without !important, rules like `.empty { display: grid }` keep
+ * hidden content on screen (the catalog empty state did this).
+ */
+[hidden]:not([hidden="until-found" i]) {
+  display: none !important;
+}
+
 :focus-visible {
-  outline: 2px solid var(--text-muted);
+  outline: 2px solid var(--text);
   outline-offset: 2px;
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
 }
 
 ::selection {
@@ -110,5 +138,12 @@ button {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid CanvasText;
   }
 }
