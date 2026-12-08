@@ -14,39 +14,44 @@
 
       header h1 {
         margin: 0;
-        font-size: 28px;
+        font-size: 32px;
         font-weight: var(--font-weight-bold, 700);
-        letter-spacing: -0.02em;
-        text-wrap: balance;
+        letter-spacing: -0.03em;
+        line-height: 1.15;
       }
 
       header p {
-        margin: 4px 0 24px;
+        margin: 8px 0 0;
+        max-width: 40rem;
         color: var(--text-muted);
       }
 
-      .controls {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        margin-bottom: 24px;
+      .toolbar {
+        display: grid;
+        gap: 12px;
+        margin: 28px 0 12px;
       }
 
-      .controls input {
-        flex: 1 1 240px;
+      .toolbar input {
+        width: 100%;
+        min-height: 40px;
         padding: 8px 12px;
         border: 1px solid var(--border);
         border-radius: var(--radius-sm);
         background: var(--surface);
-        transition: border-color 150ms var(--ease-out);
       }
 
-      .controls input:focus {
-        border-color: var(--accent);
+      .tag-list {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
       }
 
       .tag {
-        padding: 2px 10px;
+        appearance: none;
+        min-height: 36px;
+        padding: 6px 12px;
         border: 1px solid var(--border);
         border-radius: 999px;
         background: var(--surface);
@@ -54,23 +59,55 @@
         font-weight: var(--font-weight-normal, 400);
         color: var(--text-muted);
         cursor: pointer;
-        transition: border-color 150ms var(--ease-out), color 150ms var(--ease-out);
+      }
+
+      .tag:hover {
+        border-color: var(--text-muted);
+        color: var(--text);
       }
 
       .tag[aria-pressed="true"] {
-        border-color: var(--accent);
+        border-color: transparent;
+        background: color-mix(in oklab, var(--accent) 16%, var(--surface));
         color: var(--accent);
         font-weight: var(--font-weight-medium, 500);
       }
 
-      .tag:active {
-        transform: scale(0.96);
+      .tag.clear {
+        color: var(--text);
+        background: transparent;
+      }
+
+      .tag.clear:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      .status {
+        min-height: 1.5em;
+        margin: 0 0 16px;
+        font-size: 13px;
+        color: var(--text-muted);
+      }
+
+      /* Keep the live region available to assistive tech without repeating the empty panel. */
+      .status.is-quiet {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+        border: 0;
       }
 
       .grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
         gap: 16px;
+        margin: 0;
         padding: 0;
         list-style: none;
       }
@@ -84,44 +121,97 @@
         border-radius: var(--radius);
         background: var(--surface);
         text-decoration: none;
-        transition: border-color 150ms var(--ease-out), transform 150ms var(--ease-out);
+        transition:
+          border-color 150ms var(--ease-out),
+          box-shadow 150ms var(--ease-out),
+          background-color 150ms var(--ease-out),
+          transform 150ms var(--ease-out);
       }
 
-      .card:hover {
+      .card:hover,
+      .card:focus-visible {
         border-color: var(--accent);
+        box-shadow: 0 8px 24px rgb(24 24 27 / 0.07);
       }
 
       .card:active {
-        transform: scale(0.96);
+        background: var(--surface-2);
       }
 
       .card h2 {
-        margin: 0 0 4px;
+        margin: 0 0 6px;
         font-size: 16px;
+        font-weight: var(--font-weight-semibold, 600);
+        letter-spacing: -0.01em;
       }
 
       .card p {
-        margin: 0 0 12px;
+        margin: 0 0 16px;
         font-size: 14px;
         color: var(--text-muted);
+        overflow-wrap: break-word;
       }
 
-      .card .tags {
+      .card .meta {
         display: flex;
         flex-wrap: wrap;
-        gap: 6px;
-        margin-top: auto;
+        gap: 6px 10px;
+        margin: auto 0 0;
         font-size: 12px;
-        color: var(--text-muted);
       }
 
-      .empty {
+      .empty:not([hidden]) {
         display: grid;
-        place-items: center;
-        gap: 8px;
+        justify-items: center;
+        align-content: center;
+        gap: 12px;
+        margin: 8px 0 0;
         padding: 48px 24px;
+        border: 1px dashed var(--border);
+        border-radius: var(--radius);
         color: var(--text-muted);
         text-align: center;
+      }
+
+      .empty p {
+        max-width: 40rem;
+        margin: 0;
+        color: inherit;
+        overflow-wrap: anywhere;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .tag:active,
+        .card:active {
+          transform: scale(0.96);
+        }
+      }
+
+      @media (prefers-color-scheme: dark) {
+        .card:hover,
+        .card:focus-visible {
+          box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
+        }
+      }
+
+      @media (forced-colors: active) {
+        .tag[aria-pressed="true"] {
+          outline: 2px solid CanvasText;
+        }
+      }
+
+      @media (max-width: 640px) {
+        main {
+          padding: 28px 16px 72px;
+        }
+
+        header h1 {
+          font-size: 28px;
+        }
+
+        .toolbar {
+          margin-top: 22px;
+        }
       }
     </style>
   </head>
@@ -132,67 +222,163 @@
         <p>UI/UX 组件与效果实验室</p>
       </header>
 
-      <div class="controls">
-        <input id="search" type="search" placeholder="搜索标题、描述或标签" aria-label="搜索" />
-        <div id="tags" class="controls" style="margin: 0"></div>
-      </div>
+      <search class="toolbar" aria-label="筛选条目">
+        <input
+          id="search"
+          type="search"
+          placeholder="搜索标题、描述或标签"
+          aria-label="搜索标题、描述或标签"
+          aria-controls="grid"
+          autocomplete="off"
+          enterkeyhint="search"
+        />
+        <div id="tags" class="tag-list" role="group" aria-label="按标签筛选">
+          <button type="button" id="clear" class="tag clear" hidden>清除</button>
+        </div>
+      </search>
 
-      <ul id="grid" class="grid"></ul>
-      <p id="empty" class="empty" hidden>没有匹配的条目。</p>
+      <p id="status" class="status" role="status">正在加载…</p>
+      <ul id="grid" class="grid" aria-label="条目" aria-busy="true"></ul>
+      <div id="empty" class="empty" hidden>
+        <p id="empty-text">没有匹配的条目。</p>
+        <button type="button" id="empty-clear" class="tag clear" hidden>清除筛选</button>
+      </div>
+      <div id="error" class="empty" hidden>
+        <p>目录加载失败。</p>
+        <button type="button" id="retry" class="tag clear">重试</button>
+      </div>
+      <noscript>
+        <p class="empty">需要启用 JavaScript 才能显示条目。</p>
+      </noscript>
     </main>
 
     <script type="module">
-      const entries = await fetch("catalog.json").then((r) => r.json());
       const grid = document.querySelector("#grid");
       const empty = document.querySelector("#empty");
+      const emptyText = document.querySelector("#empty-text");
+      const emptyClear = document.querySelector("#empty-clear");
+      const error = document.querySelector("#error");
+      const status = document.querySelector("#status");
       const search = document.querySelector("#search");
       const tagBar = document.querySelector("#tags");
+      const clearBtn = document.querySelector("#clear");
       const activeTags = new Set();
+      let entries = [];
+      let ready = false;
 
-      const allTags = [...new Set(entries.flatMap((e) => e.tags))].sort();
-      for (const tag of allTags) {
-        const button = document.createElement("button");
-        button.className = "tag";
-        button.textContent = tag;
-        button.setAttribute("aria-pressed", "false");
-        button.addEventListener("click", () => {
-          activeTags.has(tag) ? activeTags.delete(tag) : activeTags.add(tag);
-          button.setAttribute("aria-pressed", String(activeTags.has(tag)));
-          render();
-        });
-        tagBar.append(button);
+      function filterDetail() {
+        const query = search.value.trim();
+        const parts = [];
+        if (query) parts.push(`包含“${query}”`);
+        if (activeTags.size === 1) parts.push(`标签 ${[...activeTags][0]}`);
+        else if (activeTags.size > 1) parts.push(`同时匹配 ${[...activeTags].join("、")}`);
+        return parts.length ? `（${parts.join("，")}）` : "";
+      }
+
+      function setStatus(text, visible) {
+        status.textContent = text;
+        status.classList.toggle("is-quiet", !visible);
       }
 
       function render() {
-        const q = search.value.trim().toLowerCase();
-        const visible = entries.filter((e) => {
-          const haystack = [e.title, e.summary, ...e.tags].join(" ").toLowerCase();
-          return (!q || haystack.includes(q)) && [...activeTags].every((t) => e.tags.includes(t));
+        if (!ready) return;
+        const query = search.value.trim().toLowerCase();
+        const visible = entries.filter((entry) => {
+          const haystack = [entry.title, entry.summary, ...entry.tags].join(" ").toLowerCase();
+          return (!query || haystack.includes(query)) && [...activeTags].every((tag) => entry.tags.includes(tag));
         });
 
         grid.replaceChildren(
-          ...visible.map((e) => {
+          ...visible.map((entry) => {
             const li = document.createElement("li");
-            const a = document.createElement("a");
-            a.className = "card";
-            a.href = `entries/${e.slug}/`;
-            const h2 = document.createElement("h2");
-            h2.textContent = e.title;
-            const p = document.createElement("p");
-            p.textContent = e.summary;
-            const tags = document.createElement("div");
-            tags.className = "tags";
-            tags.append(...e.tags.map((t) => Object.assign(document.createElement("span"), { textContent: `#${t}` })));
-            a.append(h2, p, tags);
-            li.append(a);
+            const link = document.createElement("a");
+            link.className = "card";
+            link.href = `entries/${entry.slug}/`;
+            const title = document.createElement("h2");
+            title.id = `title-${entry.slug}`;
+            title.textContent = entry.title;
+            const summary = document.createElement("p");
+            summary.id = `summary-${entry.slug}`;
+            summary.textContent = entry.summary;
+            const meta = document.createElement("p");
+            meta.className = "meta";
+            for (const tag of entry.tags) {
+              const chip = document.createElement("span");
+              chip.textContent = `#${tag}`;
+              meta.append(chip);
+            }
+            link.setAttribute("aria-labelledby", title.id);
+            link.setAttribute("aria-describedby", summary.id);
+            link.append(title, summary, meta);
+            li.append(link);
             return li;
           }),
         );
-        empty.hidden = visible.length > 0;
+
+        const filtered = search.value.trim() !== "" || activeTags.size > 0;
+        const none = visible.length === 0;
+        const message = entries.length === 0 ? "还没有条目。" : `没有匹配的条目${filterDetail()}。`;
+        empty.hidden = !none;
+        emptyText.textContent = message;
+        emptyClear.hidden = !filtered;
+        clearBtn.hidden = !filtered || none;
+        setStatus(none ? message : `${visible.length} 个条目${filterDetail()}`, !none);
       }
 
+      function clearFilters() {
+        activeTags.clear();
+        search.value = "";
+        for (const button of tagBar.querySelectorAll(".tag[aria-pressed]")) {
+          button.setAttribute("aria-pressed", "false");
+        }
+        render();
+        search.focus();
+      }
+
+      clearBtn.addEventListener("click", clearFilters);
+      emptyClear.addEventListener("click", clearFilters);
+      document.querySelector("#retry").addEventListener("click", () => location.reload());
       search.addEventListener("input", render);
-      render();
+      search.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && (search.value || activeTags.size > 0)) {
+          event.preventDefault();
+          clearFilters();
+        }
+      });
+
+      try {
+        const response = await fetch("catalog.json");
+        if (!response.ok) throw new Error(String(response.status));
+        const data = await response.json();
+        if (!Array.isArray(data)) throw new Error("bad catalog");
+        entries = data;
+
+        const allTags = [...new Set(entries.flatMap((entry) => entry.tags))].sort((a, b) =>
+          a.localeCompare(b, "zh-CN"),
+        );
+        for (const tag of allTags) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "tag";
+          button.textContent = tag;
+          button.setAttribute("aria-pressed", "false");
+          button.addEventListener("click", () => {
+            if (activeTags.has(tag)) activeTags.delete(tag);
+            else activeTags.add(tag);
+            button.setAttribute("aria-pressed", String(activeTags.has(tag)));
+            render();
+          });
+          clearBtn.before(button);
+        }
+
+        ready = true;
+        render();
+      } catch {
+        setStatus("目录加载失败。", false);
+        error.hidden = false;
+      } finally {
+        grid.setAttribute("aria-busy", "false");
+      }
     </script>
   </body>
 </html>
