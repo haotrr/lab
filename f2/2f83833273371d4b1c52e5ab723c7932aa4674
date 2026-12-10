@@ -1,0 +1,32 @@
+macos/Sources/LabGallery/App/Catalog.swift
+  h_9167f02648e56b 33-34
+macos/Sources/LabGallery/Entries/BauhausGlyphGrid.swift
+  h_9167f02648e56b 1-380
+macos/Sources/LabGallery/Entries/BauhausUISystem.swift
+  h_9167f02648e56b 1-352
+web/catalog.json
+  h_9167f02648e56b 2-25
+web/entries/bauhaus-glyph-grid/index.html
+  h_9167f02648e56b 1-660
+web/entries/bauhaus-glyph-grid/meta.json
+  h_9167f02648e56b 1-6
+web/entries/bauhaus-glyph-grid/notes.md
+  h_9167f02648e56b 1-49
+web/entries/bauhaus-ui-system/index.html
+  h_9167f02648e56b 1-967
+web/entries/bauhaus-ui-system/meta.json
+  h_9167f02648e56b 1-6
+web/entries/bauhaus-ui-system/notes.md
+  h_9167f02648e56b 1-33
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f22f83833273371d4b1c52e5ab723c7932aa4674",
+  "prompts": {},
+  "humans": {
+    "h_9167f02648e56b": {
+      "author": "haotrr <qinhao@qimao.com>"
+    }
+  }
+}
