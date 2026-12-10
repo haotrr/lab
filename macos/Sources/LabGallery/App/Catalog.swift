@@ -30,5 +30,7 @@ enum Catalog {
         InkPaper.entry,
         MarginMind.entry,
         PromptFan.entry,
+        BauhausGlyphGrid.entry,
+        BauhausUISystem.entry,
     ]
 }

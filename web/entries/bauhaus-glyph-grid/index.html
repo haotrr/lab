@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bauhaus Glyph Grid · Lab</title>
+    <link rel="stylesheet" href="../../shared/base.css" />
+    <link rel="stylesheet" href="../../shared/entry.css" />
+    <style>
+      .stage {
+        --paper: #f3f3f3;
+        --ink: #121212;
+        --ink-muted: rgba(18, 18, 18, 0.58);
+        --ink-faint: rgba(18, 18, 18, 0.12);
+        --panel: rgba(255, 255, 255, 0.72);
+        --c-red: #e64e44;
+        --c-yellow: #fecb58;
+        --c-deep: #314d94;
+        --c-sky: #4babdb;
+
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 28px;
+        min-height: calc(100dvh - 53px);
+        padding: 40px 24px 56px;
+        background: var(--paper);
+        color: var(--ink);
+        transition: background-color 220ms var(--ease-out), color 220ms var(--ease-out);
+      }
+
+      .stage[data-surface="dark"] {
+        --paper: #141414;
+        --ink: #ececec;
+        --ink-muted: rgba(236, 236, 236, 0.6);
+        --ink-faint: rgba(236, 236, 236, 0.14);
+        --panel: rgba(28, 28, 30, 0.8);
+        --c-red: #ef5b51;
+        --c-yellow: #ffd166;
+        --c-deep: #4668bd;
+        --c-sky: #5cc0ef;
+        color-scheme: dark;
+      }
+
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 10px 14px;
+        max-width: 780px;
+      }
+
+      .group {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        padding: 3px;
+        border: 1px solid var(--ink-faint);
+        border-radius: 999px;
+        background: var(--panel);
+      }
+
+      .group button,
+      .action-btn {
+        border: 0;
+        border-radius: 999px;
+        padding: 6px 12px;
+        background: transparent;
+        color: var(--ink-muted);
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1.2;
+        cursor: pointer;
+        transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out), transform 120ms var(--ease-out);
+      }
+
+      .group button:hover,
+      .action-btn:hover {
+        color: var(--ink);
+      }
+
+      .group button[aria-pressed="true"] {
+        background: var(--ink);
+        color: var(--paper);
+      }
+
+      .action-btn {
+        border: 1px solid var(--ink-faint);
+        background: var(--panel);
+        color: var(--ink);
+      }
+
+      .action-btn:hover {
+        background: var(--ink);
+        color: var(--paper);
+        border-color: var(--ink);
+      }
+
+      .action-btn:active {
+        transform: scale(0.97);
+      }
+
+      /* 模拟原图 1024px 画布四周 ~14% 留白的美术馆装裱感 */
+      .frame {
+        width: min(100%, 620px);
+        aspect-ratio: 1;
+        padding: clamp(28px, 7vw, 68px);
+        background: var(--paper);
+        border: 1px solid var(--ink-faint);
+        display: grid;
+        place-items: center;
+        position: relative;
+      }
+
+      .grid {
+        width: 100%;
+        height: 100%;
+        display: grid;
+        grid-template-columns: repeat(var(--cols, 6), 1fr);
+        gap: clamp(8px, 2vw, 18px);
+      }
+
+      .cell {
+        position: relative;
+        border: 0;
+        padding: 0;
+        background: transparent;
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+        border-radius: 6px;
+        transition: transform 220ms var(--ease-out), background-color 160ms var(--ease-out);
+      }
+
+      .cell:hover {
+        background: color-mix(in srgb, var(--ink) 5%, transparent);
+        transform: scale(1.06);
+      }
+
+      .cell:active {
+        transform: scale(0.96);
+      }
+
+      .cell svg {
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+
+      .cell svg g.glyph-root {
+        transform-origin: 50px 50px;
+        transition: transform 320ms var(--ease-out);
+      }
+
+      .meta-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 12px 16px;
+        font-size: 12px;
+        color: var(--ink-muted);
+      }
+
+      .source-link {
+        color: var(--ink-muted);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        transition: color 140ms var(--ease-out);
+      }
+
+      .source-link:hover {
+        color: var(--ink);
+      }
+
+      .swatches {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .swatch {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+      }
+
+      .swatch i {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        display: inline-block;
+      }
+
+      .toast {
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%) translateY(12px);
+        padding: 8px 16px;
+        border-radius: 999px;
+        background: var(--ink);
+        color: var(--paper);
+        font-size: 13px;
+        font-weight: 500;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+        z-index: var(--z-toast);
+      }
+
+      .toast[data-open="true"] {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .stage,
+        .cell,
+        .cell svg g.glyph-root,
+        .toast {
+          transition: none;
+        }
+        .cell:hover {
+          transform: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="entry-bar">
+      <a href="../../">← Lab</a>
+      <h1>Bauhaus Glyph Grid</h1>
+    </header>
+
+    <main class="stage" id="stage" data-surface="light">
+      <div class="toolbar" role="toolbar" aria-label="图元网格控制">
+        <div class="group" role="group" aria-label="排布模式">
+          <button type="button" data-mode="structured" aria-pressed="true">原图韵律</button>
+          <button type="button" data-mode="random" aria-pressed="false">随机种子</button>
+        </div>
+
+        <div class="group" role="group" aria-label="网格密度">
+          <button type="button" data-cols="3" aria-pressed="false">3×3</button>
+          <button type="button" data-cols="4" aria-pressed="false">4×4</button>
+          <button type="button" data-cols="6" aria-pressed="true">6×6</button>
+        </div>
+
+        <div class="group" role="group" aria-label="线宽">
+          <button type="button" data-stroke="1.9" aria-pressed="false">细</button>
+          <button type="button" data-stroke="2.5" aria-pressed="true">标准</button>
+          <button type="button" data-stroke="3.3" aria-pressed="false">粗</button>
+        </div>
+
+        <div class="group" role="group" aria-label="底色">
+          <button type="button" data-surface-btn="light" aria-pressed="true">纸面</button>
+          <button type="button" data-surface-btn="dark" aria-pressed="false">暗底</button>
+        </div>
+
+        <button type="button" class="action-btn" id="reroll">重抽种子</button>
+        <button type="button" class="action-btn" id="exportSvg">导出整图 SVG</button>
+      </div>
+
+      <section class="frame" aria-label="几何图元矩阵">
+        <div class="grid" id="grid"></div>
+      </section>
+
+      <div class="meta-bar">
+        <span id="hint">点击任意图元复制 SVG · Shift + 点击旋转 90°</span>
+        <span class="swatches" aria-label="采样四色">
+          <span class="swatch"><i style="background: var(--c-red)"></i>#E64E44</span>
+          <span class="swatch"><i style="background: var(--c-yellow)"></i>#FECB58</span>
+          <span class="swatch"><i style="background: var(--c-deep)"></i>#314D94</span>
+          <span class="swatch"><i style="background: var(--c-sky)"></i>#4BABDB</span>
+        </span>
+        <a
+          class="source-link"
+          href="https://x.com/okazz_/status/2130616454798307347"
+          target="_blank"
+          rel="noopener noreferrer"
+          >灵感来源 · @okazz_ ↗</a
+        >
+      </div>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </main>
+
+    <script>
+      const stage = document.getElementById('stage');
+      const gridEl = document.getElementById('grid');
+      const toastEl = document.getElementById('toast');
+
+      const PALETTES = {
+        light: {
+          bg: '#F3F3F3',
+          ink: '#121212',
+          colors: ['#E64E44', '#FECB58', '#314D94', '#4BABDB'],
+        },
+        dark: {
+          bg: '#141414',
+          ink: '#ECECEC',
+          colors: ['#EF5B51', '#FFD166', '#4668BD', '#5CC0EF'],
+        },
+      };
+
+      const MOTIF_NAMES = [
+        'A · 十字准星方块',
+        'B · 开口圆弧针脚',
+        'C · 阶梯方块三连点',
+        'D · 实心圆交叉轨道',
+        'E · 同心开口环',
+        'F · 出头直角三角',
+        'G · 实心圆阶梯网',
+        'H · 穿透式双箭头',
+        'I · L型折线节点',
+      ];
+
+      // 遵循系统深色偏好初始化
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const state = {
+        mode: 'structured',
+        cols: 6,
+        stroke: 2.5,
+        surface: prefersDark ? 'dark' : 'light',
+        seed: 213061,
+        cells: [],
+      };
+
+      // 确定性 PRNG (Mulberry32)
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function pickDistinct(rng, count) {
+        const idx = [0, 1, 2, 3];
+        for (let i = idx.length - 1; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          [idx[i], idx[j]] = [idx[j], idx[i]];
+        }
+        return idx.slice(0, count);
+      }
+
+      function polar(cx, cy, r, deg) {
+        const rad = (deg * Math.PI) / 180;
+        return [+(cx + r * Math.cos(rad)).toFixed(2), +(cy + r * Math.sin(rad)).toFixed(2)];
+      }
+
+      function arcPath(cx, cy, r, startDeg, endDeg) {
+        const [x1, y1] = polar(cx, cy, r, startDeg);
+        const [x2, y2] = polar(cx, cy, r, endDeg);
+        const delta = ((endDeg - startDeg) % 360 + 360) % 360;
+        const large = delta > 180 ? 1 : 0;
+        return `M ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2}`;
+      }
+
+      // 9 种原型图元，统一在 100x100 坐标系中，按“面 -> 线 -> 点”三层叠构
+      function buildMotifMarkup(motif, cIdx, palette, sw) {
+        const [c1, c2, c3] = cIdx.map((i) => palette.colors[i]);
+        const ink = palette.ink;
+        const lineAttrs = `fill="none" stroke="${ink}" stroke-width="${sw}" stroke-linecap="butt" stroke-linejoin="miter"`;
+
+        switch (motif) {
+          case 0: // A: 十字准星 + 实心方块 + 双小点
+            return `
+              <rect x="28" y="28" width="52" height="52" fill="${c1}" />
+              <g ${lineAttrs}>
+                <line x1="18" y1="8" x2="18" y2="88" />
+                <line x1="8" y1="18" x2="62" y2="18" />
+              </g>
+              <circle cx="70" cy="18" r="3.1" fill="${c2}" />
+              <circle cx="79" cy="18" r="3.1" fill="${c2}" />
+            `;
+
+          case 1: // B: 270° 开口圆弧 + 正交针脚 + 彩色端头点
+            return `
+              <g ${lineAttrs}>
+                <path d="${arcPath(50, 52, 37, -90, 180)}" />
+                <line x1="50" y1="15" x2="50" y2="57" />
+                <line x1="87" y1="52" x2="64" y2="52" />
+                <line x1="27" y1="81" x2="27" y2="35" />
+                <line x1="39" y1="87" x2="39" y2="27" />
+              </g>
+              <circle cx="50" cy="57" r="4.1" fill="${c1}" />
+              <circle cx="64" cy="52" r="4.1" fill="${c2}" />
+              <circle cx="27" cy="35" r="4.1" fill="${c3}" />
+              <circle cx="39" cy="27" r="4.1" fill="${c3}" />
+            `;
+
+          case 2: // C: 主轴基线 + 两级阶梯方块 + 三连圆点
+            return `
+              <rect x="14" y="20" width="20" height="20" fill="${c1}" />
+              <rect x="34" y="40" width="20" height="20" fill="${c2}" />
+              <line x1="12" y1="60" x2="88" y2="60" ${lineAttrs} />
+              <circle cx="52" cy="72" r="4.2" fill="${c3}" />
+              <circle cx="66" cy="72" r="4.2" fill="${c3}" />
+              <circle cx="80" cy="72" r="4.2" fill="${c3}" />
+            `;
+
+          case 3: // D: 大实心圆 + 双交叉弧线轨道
+            return `
+              <circle cx="46" cy="54" r="31" fill="${c1}" />
+              <g ${lineAttrs}>
+                <path d="${arcPath(46, 54, 41, -88, -4)}" />
+                <path d="M 55 18 Q 66 32 82 40" />
+                <path d="M 73 14 Q 63 29 58 43" />
+                <path d="M 85 25 Q 72 34 62 47" />
+              </g>
+            `;
+
+          case 4: // E: 同心开口细环 + 实心内圆 + 缺口双圆点
+            {
+              const [dx1, dy1] = polar(50, 50, 33, -24);
+              const [dx2, dy2] = polar(50, 50, 33, -56);
+              return `
+                <circle cx="50" cy="50" r="20.5" fill="${c1}" />
+                <path d="${arcPath(50, 50, 33, 6, 276)}" ${lineAttrs} />
+                <circle cx="${dx1}" cy="${dy1}" r="3.9" fill="${c2}" />
+                <circle cx="${dx2}" cy="${dy2}" r="3.9" fill="${c2}" />
+              `;
+            }
+
+          case 5: // F: 直角边出头三角形线框 + 直角内嵌小色块
+            return `
+              <rect x="29" y="29" width="18" height="18" fill="${c1}" />
+              <g ${lineAttrs}>
+                <line x1="10" y1="26" x2="88" y2="26" />
+                <line x1="26" y1="10" x2="26" y2="88" />
+                <line x1="84" y1="26" x2="26" y2="84" />
+                <line x1="47" y1="12" x2="47" y2="84" />
+              </g>
+            `;
+
+          case 6: // G: 大实心圆 + 3x3 阶梯网格线
+            return `
+              <circle cx="55" cy="45" r="33" fill="${c1}" />
+              <g ${lineAttrs}>
+                <line x1="11" y1="33" x2="36" y2="33" />
+                <line x1="11" y1="51" x2="54" y2="51" />
+                <line x1="11" y1="69" x2="72" y2="69" />
+                <line x1="30" y1="33" x2="30" y2="87" />
+                <line x1="48" y1="51" x2="48" y2="87" />
+                <line x1="66" y1="69" x2="66" y2="87" />
+              </g>
+            `;
+
+          case 7: // H: 双向穿透式空心箭头 + 双小圆点
+            return `
+              <g ${lineAttrs}>
+                <line x1="12" y1="36" x2="62" y2="36" />
+                <polygon points="46,21 63,36 46,51" />
+                <line x1="38" y1="64" x2="88" y2="64" />
+                <polygon points="54,49 37,64 54,79" />
+              </g>
+              <circle cx="72" cy="36" r="2.8" fill="${c1}" />
+              <circle cx="81" cy="36" r="2.8" fill="${c1}" />
+              <circle cx="24" cy="64" r="2.6" fill="${c2}" />
+            `;
+
+          case 8: // I: L 型折线 + 贴边大圆 + 端头圆点 + 外角微点
+          default:
+            return `
+              <circle cx="65" cy="40" r="24" fill="${c1}" />
+              <polyline points="20,81 20,21 82,21" ${lineAttrs} />
+              <circle cx="20" cy="82" r="5.1" fill="${c2}" />
+              <circle cx="13" cy="14" r="2.5" fill="${c3}" />
+            `;
+        }
+      }
+
+      function generateCells() {
+        const rng = mulberry32(state.seed);
+        const total = state.cols * state.cols;
+        const cells = [];
+
+        for (let i = 0; i < total; i++) {
+          const row = Math.floor(i / state.cols);
+          const col = i % state.cols;
+
+          // 原图韵律：每 3 行为一组原型家族（A/B/C, D/E/F, G/H/I）
+          const motif =
+            state.mode === 'structured'
+              ? (row % 3) * 3 + (col % 3)
+              : Math.floor(rng() * 9);
+
+          const rot = Math.floor(rng() * 4) * 90;
+          const flipX = rng() > 0.72 ? -1 : 1;
+          const colors = pickDistinct(rng, 3);
+          cells.push({ motif, rot, flipX, colors });
+        }
+
+        state.cells = cells;
+      }
+
+      function cellSvgString(cell, palette, sw, standalone = false) {
+        const inner = buildMotifMarkup(cell.motif, cell.colors, palette, sw);
+        const transform = `rotate(${cell.rot} 50 50)${cell.flipX < 0 ? ' translate(100 0) scale(-1 1)' : ''}`;
+        const ns = standalone ? ' xmlns="http://www.w3.org/2000/svg"' : '';
+        return `<svg${ns} viewBox="0 0 100 100" aria-hidden="true"><g class="glyph-root" transform="${transform}">${inner}</g></svg>`;
+      }
+
+      function render() {
+        const palette = PALETTES[state.surface];
+        stage.dataset.surface = state.surface;
+        gridEl.style.setProperty('--cols', String(state.cols));
+        gridEl.innerHTML = '';
+
+        state.cells.forEach((cell, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cell';
+          btn.title = `${MOTIF_NAMES[cell.motif]}（点击复制 SVG，Shift+点击旋转）`;
+          btn.setAttribute('aria-label', `${MOTIF_NAMES[cell.motif]}，点击复制 SVG`);
+          btn.innerHTML = cellSvgString(cell, palette, state.stroke, false);
+
+          btn.addEventListener('click', (e) => {
+            if (e.shiftKey) {
+              cell.rot = (cell.rot + 90) % 360;
+              const g = btn.querySelector('.glyph-root');
+              if (g) {
+                g.setAttribute(
+                  'transform',
+                  `rotate(${cell.rot} 50 50)${cell.flipX < 0 ? ' translate(100 0) scale(-1 1)' : ''}`
+                );
+              }
+              return;
+            }
+            const svgCode = cellSvgString(cell, palette, state.stroke, true);
+            copyText(svgCode, `已复制 ${MOTIF_NAMES[cell.motif]} SVG`);
+          });
+
+          gridEl.appendChild(btn);
+        });
+
+        syncPressedStates();
+      }
+
+      function exportFullSvg() {
+        const palette = PALETTES[state.surface];
+        const size = 1024;
+        const pad = 146;
+        const inner = size - pad * 2;
+        const cols = state.cols;
+        const gap = inner * (cols === 6 ? 0.042 : 0.055);
+        const cellSize = (inner - gap * (cols - 1)) / cols;
+
+        const items = state.cells
+          .map((cell, i) => {
+            const r = Math.floor(i / cols);
+            const c = i % cols;
+            const x = +(pad + c * (cellSize + gap)).toFixed(2);
+            const y = +(pad + r * (cellSize + gap)).toFixed(2);
+            const scale = +(cellSize / 100).toFixed(4);
+            const tf = `translate(${x} ${y}) scale(${scale}) rotate(${cell.rot} 50 50)${
+              cell.flipX < 0 ? ' translate(100 0) scale(-1 1)' : ''
+            }`;
+            return `<g transform="${tf}">${buildMotifMarkup(cell.motif, cell.colors, palette, state.stroke)}</g>`;
+          })
+          .join('\n  ');
+
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">\n  <rect width="100%" height="100%" fill="${palette.bg}" />\n  ${items}\n</svg>`;
+
+        const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `bauhaus-glyph-grid-${state.seed}.svg`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast(`已导出 ${cols}×${cols} 整图 SVG`);
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.dataset.open = 'true';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.dataset.open = 'false';
+        }, 1800);
+      }
+
+      async function copyText(text, successMsg) {
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast(successMsg);
+        } catch {
+          showToast('当前环境不允许自动剪贴板，请使用导出功能');
+        }
+      }
+
+      function syncPressedStates() {
+        document.querySelectorAll('[data-mode]').forEach((el) => {
+          el.setAttribute('aria-pressed', String(el.dataset.mode === state.mode));
+        });
+        document.querySelectorAll('[data-cols]').forEach((el) => {
+          el.setAttribute('aria-pressed', String(Number(el.dataset.cols) === state.cols));
+        });
+        document.querySelectorAll('[data-stroke]').forEach((el) => {
+          el.setAttribute('aria-pressed', String(Number(el.dataset.stroke) === state.stroke));
+        });
+        document.querySelectorAll('[data-surface-btn]').forEach((el) => {
+          el.setAttribute('aria-pressed', String(el.dataset.surfaceBtn === state.surface));
+        });
+      }
+
+      document.querySelectorAll('[data-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.mode = btn.dataset.mode;
+          generateCells();
+          render();
+        });
+      });
+
+      document.querySelectorAll('[data-cols]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.cols = Number(btn.dataset.cols);
+          generateCells();
+          render();
+        });
+      });
+
+      document.querySelectorAll('[data-stroke]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.stroke = Number(btn.dataset.stroke);
+          render();
+        });
+      });
+
+      document.querySelectorAll('[data-surface-btn]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.surface = btn.dataset.surfaceBtn;
+          render();
+        });
+      });
+
+      document.getElementById('reroll').addEventListener('click', () => {
+        state.seed = Math.floor(Math.random() * 999999);
+        generateCells();
+        render();
+      });
+
+      document.getElementById('exportSvg').addEventListener('click', exportFullSvg);
+
+      generateCells();
+      render();
+    </script>
+  </body>
+</html>

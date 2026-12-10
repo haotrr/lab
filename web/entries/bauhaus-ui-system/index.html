@@ -1,0 +1,967 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bauhaus UI System · Lab</title>
+    <link rel="stylesheet" href="../../shared/base.css" />
+    <link rel="stylesheet" href="../../shared/entry.css" />
+    <style>
+      .stage {
+        --bh-paper: #f3f3f3;
+        --bh-card: #ffffff;
+        --bh-ink: #121212;
+        --bh-ink-muted: rgba(18, 18, 18, 0.58);
+        --bh-hairline: rgba(18, 18, 18, 0.16);
+        --bh-red: #e64e44;
+        --bh-yellow: #fecb58;
+        --bh-deep: #314d94;
+        --bh-sky: #4babdb;
+
+        position: relative;
+        display: block;
+        min-height: calc(100dvh - 53px);
+        padding: 40px 24px 72px;
+        background: var(--bh-paper);
+        color: var(--bh-ink);
+        font-family: "Avenir Next", Avenir, "Helvetica Neue", "PingFang SC", sans-serif;
+        transition: background-color 220ms var(--ease-out), color 220ms var(--ease-out);
+      }
+
+      .stage[data-surface="dark"] {
+        --bh-paper: #141414;
+        --bh-card: #1c1c1e;
+        --bh-ink: #ececec;
+        --bh-ink-muted: rgba(236, 236, 236, 0.62);
+        --bh-hairline: rgba(236, 236, 236, 0.18);
+        --bh-red: #ef5b51;
+        --bh-yellow: #ffd166;
+        --bh-deep: #4668bd;
+        --bh-sky: #5cc0ef;
+        color-scheme: dark;
+      }
+
+      .sheet {
+        width: min(100%, 960px);
+        margin: 0 auto;
+        display: grid;
+        gap: 36px;
+      }
+
+      /* 顶栏标题与模式切换 */
+      .sheet-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        padding-bottom: 20px;
+        border-bottom: 1.5px solid var(--bh-ink);
+      }
+
+      .kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--bh-ink-muted);
+        margin-bottom: 8px;
+      }
+
+      .dots {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .dots i {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        display: inline-block;
+      }
+
+      .sheet-title {
+        margin: 0;
+        font-size: clamp(26px, 4vw, 38px);
+        font-weight: 600;
+        letter-spacing: -0.03em;
+        line-height: 1.1;
+      }
+
+      .seg {
+        display: inline-flex;
+        border: 1.5px solid var(--bh-ink);
+        background: var(--bh-card);
+      }
+
+      .seg button {
+        border: 0;
+        padding: 7px 14px;
+        background: transparent;
+        color: var(--bh-ink-muted);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+      }
+
+      .seg button[aria-pressed="true"] {
+        background: var(--bh-ink);
+        color: var(--bh-paper);
+      }
+
+      /* 区块标题：序号 + 名称 + 水平延展细线 + 末梢圆点 */
+      .sec-head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+
+      .sec-num {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--bh-ink-muted);
+      }
+
+      .sec-head h2 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+      }
+
+      .sec-rule {
+        flex: 1;
+        height: 1.5px;
+        background: var(--bh-hairline);
+      }
+
+      /* 01. 色彩与语义 Token 面板 */
+      .token-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(138px, 1fr));
+        gap: 12px;
+      }
+
+      .token-card {
+        border: 1.5px solid var(--bh-hairline);
+        background: var(--bh-card);
+        padding: 12px;
+        text-align: left;
+        cursor: pointer;
+        display: grid;
+        gap: 10px;
+        transition: border-color 140ms var(--ease-out), transform 140ms var(--ease-out);
+      }
+
+      .token-card:hover {
+        border-color: var(--bh-ink);
+        transform: translateY(-2px);
+      }
+
+      .token-chip {
+        height: 44px;
+        border: 1px solid var(--bh-hairline);
+        position: relative;
+      }
+
+      .token-name {
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .token-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--bh-ink-muted);
+      }
+
+      /* 02. 制图角标卡片（Drafting Card）：出头十字准星 */
+      .draft-card {
+        position: relative;
+        background: var(--bh-card);
+        border: 1.5px solid var(--bh-ink);
+        padding: 20px;
+      }
+
+      /* 左上 + 右下出头裁切线，化用原型 A/F */
+      .draft-card::before,
+      .draft-card::after {
+        content: "";
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        pointer-events: none;
+      }
+
+      .draft-card::before {
+        top: -7px;
+        left: -7px;
+        border-right: 1.5px solid var(--bh-ink);
+        border-bottom: 1.5px solid var(--bh-ink);
+      }
+
+      .draft-card::after {
+        right: -7px;
+        bottom: -7px;
+        border-left: 1.5px solid var(--bh-ink);
+        border-top: 1.5px solid var(--bh-ink);
+      }
+
+      .two-col {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+      }
+
+      @media (max-width: 720px) {
+        .two-col {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* 按钮与徽章 */
+      .btn-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .bh-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        height: 40px;
+        padding: 0 16px;
+        border: 1.5px solid var(--bh-ink);
+        background: var(--bh-ink);
+        color: var(--bh-paper);
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+        cursor: pointer;
+        transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out), transform 120ms var(--ease-out);
+      }
+
+      .bh-btn:active {
+        transform: scale(0.98);
+      }
+
+      .bh-btn .arrow-icon {
+        width: 22px;
+        height: 14px;
+        transition: transform 180ms var(--ease-out);
+      }
+
+      .bh-btn:hover .arrow-icon {
+        transform: translateX(3px);
+      }
+
+      .bh-btn--outline {
+        background: transparent;
+        color: var(--bh-ink);
+      }
+
+      .bh-btn--outline:hover {
+        background: var(--bh-ink);
+        color: var(--bh-paper);
+      }
+
+      .bh-btn--accent {
+        background: var(--bh-red);
+        border-color: var(--bh-red);
+        color: #ffffff;
+      }
+
+      .bh-btn--accent:hover {
+        filter: brightness(0.94);
+      }
+
+      .badge-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 16px;
+      }
+
+      .bh-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border: 1.5px solid var(--bh-hairline);
+        background: var(--bh-paper);
+        font-size: 12px;
+        font-weight: 500;
+      }
+
+      .bh-badge i {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+      }
+
+      /* 阶梯三连点步骤条（化用原型 C） */
+      .stepper {
+        margin-top: 20px;
+        padding-top: 16px;
+        border-top: 1.5px solid var(--bh-hairline);
+      }
+
+      .stepper-track {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+
+      .step-btn {
+        border: 0;
+        padding: 0;
+        background: transparent;
+        text-align: left;
+        cursor: pointer;
+        display: grid;
+        gap: 6px;
+      }
+
+      .step-bar {
+        height: 6px;
+        background: var(--bh-hairline);
+        position: relative;
+      }
+
+      .step-btn[data-state="done"] .step-bar {
+        background: var(--bh-deep);
+      }
+
+      .step-btn[data-state="active"] .step-bar {
+        background: var(--bh-red);
+      }
+
+      .step-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        color: var(--bh-ink-muted);
+      }
+
+      .step-btn[data-state="active"] .step-label,
+      .step-btn[data-state="done"] .step-label {
+        color: var(--bh-ink);
+        font-weight: 600;
+      }
+
+      /* 03. 任务卡片示例 */
+      .task-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+      }
+
+      .task-id {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--bh-ink-muted);
+      }
+
+      .task-title {
+        margin: 0 0 8px;
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+
+      .task-desc {
+        margin: 0 0 16px;
+        font-size: 13px;
+        color: var(--bh-ink-muted);
+        line-height: 1.55;
+      }
+
+      .task-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-top: 12px;
+        border-top: 1px solid var(--bh-hairline);
+        font-size: 12px;
+      }
+
+      /* 04. 确定性几何徽章（Identicon） */
+      .identicon-wrap {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 20px;
+        align-items: center;
+      }
+
+      @media (max-width: 640px) {
+        .identicon-wrap {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .bh-input {
+        width: 100%;
+        height: 40px;
+        padding: 0 12px;
+        border: 1.5px solid var(--bh-ink);
+        background: var(--bh-paper);
+        color: var(--bh-ink);
+        font-family: var(--font-mono);
+        font-size: 14px;
+      }
+
+      .identicon-sizes {
+        display: flex;
+        align-items: flex-end;
+        gap: 14px;
+      }
+
+      .avatar-box {
+        display: grid;
+        justify-items: center;
+        gap: 6px;
+      }
+
+      .avatar-frame {
+        border: 1.5px solid var(--bh-hairline);
+        background: var(--bh-paper);
+        padding: 4px;
+        display: grid;
+        place-items: center;
+      }
+
+      .avatar-box span {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        color: var(--bh-ink-muted);
+      }
+
+      /* 05. 空状态插画组件 */
+      .empty-shell {
+        display: grid;
+        justify-items: center;
+        text-align: center;
+        padding: 36px 24px;
+        gap: 14px;
+      }
+
+      .empty-glyph {
+        width: 96px;
+        height: 96px;
+      }
+
+      .empty-shell h3 {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 600;
+      }
+
+      .empty-shell p {
+        margin: 0;
+        max-width: 360px;
+        font-size: 13px;
+        color: var(--bh-ink-muted);
+      }
+
+      .sheet-foot {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding-top: 16px;
+        border-top: 1.5px solid var(--bh-hairline);
+        font-size: 12px;
+        color: var(--bh-ink-muted);
+      }
+
+      .sheet-foot a {
+        color: var(--bh-ink-muted);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      .sheet-foot a:hover {
+        color: var(--bh-ink);
+      }
+
+      .toast {
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%) translateY(12px);
+        padding: 8px 16px;
+        background: var(--bh-ink);
+        color: var(--bh-paper);
+        font-size: 13px;
+        font-weight: 500;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+        z-index: var(--z-toast);
+      }
+
+      .toast[data-open="true"] {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .stage,
+        .token-card,
+        .bh-btn,
+        .bh-btn .arrow-icon,
+        .toast {
+          transition: none;
+        }
+        .token-card:hover,
+        .bh-btn:hover .arrow-icon {
+          transform: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="entry-bar">
+      <a href="../../">← Lab</a>
+      <h1>Bauhaus UI System</h1>
+    </header>
+
+    <main class="stage" id="stage" data-surface="light">
+      <div class="sheet">
+        <header class="sheet-head">
+          <div>
+            <div class="kicker">
+              <span>DRAFTING MODERNISM · SPEC 01</span>
+              <span class="dots" aria-hidden="true">
+                <i style="background: var(--bh-red)"></i>
+                <i style="background: var(--bh-yellow)"></i>
+                <i style="background: var(--bh-deep)"></i>
+                <i style="background: var(--bh-sky)"></i>
+              </span>
+            </div>
+            <h1 class="sheet-title">包豪斯制图 UI 规范</h1>
+          </div>
+
+          <div class="seg" role="group" aria-label="界面底色">
+            <button type="button" data-surface-btn="light" aria-pressed="true">纸面 #F3F3F3</button>
+            <button type="button" data-surface-btn="dark" aria-pressed="false">暗底 #141414</button>
+          </div>
+        </header>
+
+        <!-- 01 色彩与语义 Token -->
+        <section aria-labelledby="sec-tokens">
+          <div class="sec-head">
+            <span class="sec-num">01</span>
+            <h2 id="sec-tokens">色彩与语义 Token（点击复制 HEX）</h2>
+            <span class="sec-rule"></span>
+            <span class="dots" aria-hidden="true">
+              <i style="background: var(--bh-deep)"></i>
+              <i style="background: var(--bh-sky)"></i>
+            </span>
+          </div>
+          <div class="token-grid" id="tokenGrid"></div>
+        </section>
+
+        <!-- 02 按钮、徽章、步骤条 & 制图角标卡片 -->
+        <section aria-labelledby="sec-components">
+          <div class="sec-head">
+            <span class="sec-num">02</span>
+            <h2 id="sec-components">控件与制图角标卡片</h2>
+            <span class="sec-rule"></span>
+            <span class="dots" aria-hidden="true">
+              <i style="background: var(--bh-red)"></i>
+              <i style="background: var(--bh-yellow)"></i>
+            </span>
+          </div>
+
+          <div class="two-col">
+            <div class="draft-card">
+              <div class="btn-row">
+                <button type="button" class="bh-btn" id="primaryAction">
+                  <span>发布版本</span>
+                  <svg class="arrow-icon" viewBox="0 0 28 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <line x1="0" y1="8" x2="24" y2="8" />
+                    <polygon points="15,2 25,8 15,14" />
+                  </svg>
+                </button>
+                <button type="button" class="bh-btn bh-btn--outline">导出规格</button>
+                <button type="button" class="bh-btn bh-btn--accent">关键行动</button>
+              </div>
+
+              <div class="badge-row">
+                <span class="bh-badge"><i style="background: var(--bh-deep)"></i>主结构 · Primary</span>
+                <span class="bh-badge"><i style="background: var(--bh-sky)"></i>同步中 · Sync</span>
+                <span class="bh-badge"><i style="background: var(--bh-yellow)"></i>待确认 · Pending</span>
+                <span class="bh-badge"><i style="background: var(--bh-red)"></i>高优先级 · Critical</span>
+              </div>
+
+              <div class="stepper" aria-label="三步进度">
+                <div class="stepper-track" id="stepperTrack">
+                  <button type="button" class="step-btn" data-step="1" data-state="done">
+                    <span class="step-bar"></span>
+                    <span class="step-label">01 采样色板</span>
+                  </button>
+                  <button type="button" class="step-btn" data-step="2" data-state="active">
+                    <span class="step-bar"></span>
+                    <span class="step-label">02 制图组件</span>
+                  </button>
+                  <button type="button" class="step-btn" data-step="3" data-state="todo">
+                    <span class="step-bar"></span>
+                    <span class="step-label">03 交付验证</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <article class="draft-card">
+              <div class="task-top">
+                <span class="task-id">SPEC / B-042</span>
+                <span class="dots" aria-label="完成度 2/3">
+                  <i style="background: var(--bh-deep)"></i>
+                  <i style="background: var(--bh-sky)"></i>
+                  <i style="background: var(--bh-hairline)"></i>
+                </span>
+              </div>
+              <h3 class="task-title">零阴影纯平卡片与出头角标</h3>
+              <p class="task-desc">
+                放弃弥散阴影与圆角渐变，改用 1.5px 墨线与对角出头裁切线建立层级。视觉重量集中在左上角文字与右下角微圆点，保持美术馆版画般的留白纪律。
+              </p>
+              <div class="task-foot">
+                <span style="color: var(--bh-ink-muted)">更新于 2 分钟前</span>
+                <span style="font-family: var(--font-mono); color: var(--bh-deep); font-weight: 600">READY →</span>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- 03 确定性几何徽章（Identicon） -->
+        <section aria-labelledby="sec-identicon">
+          <div class="sec-head">
+            <span class="sec-num">03</span>
+            <h2 id="sec-identicon">确定性几何徽章（Identicon）</h2>
+            <span class="sec-rule"></span>
+            <span class="dots" aria-hidden="true">
+              <i style="background: var(--bh-sky)"></i>
+              <i style="background: var(--bh-yellow)"></i>
+              <i style="background: var(--bh-red)"></i>
+            </span>
+          </div>
+
+          <div class="draft-card">
+            <div class="identicon-wrap">
+              <div style="display: grid; gap: 10px">
+                <label for="identInput" style="font-size: 13px; color: var(--bh-ink-muted)">
+                  输入任意项目名、用户名或邮箱，实时映射为唯一包豪斯几何标识：
+                </label>
+                <div style="display: flex; gap: 8px">
+                  <input id="identInput" class="bh-input" type="text" value="haotrr/lab" autocomplete="off" />
+                  <button type="button" class="bh-btn bh-btn--outline" id="copyIdentSvg" style="flex: none">复制 SVG</button>
+                </div>
+              </div>
+
+              <div class="identicon-sizes" id="identPreview"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 04 空状态插画组件 -->
+        <section aria-labelledby="sec-empty">
+          <div class="sec-head">
+            <span class="sec-num">04</span>
+            <h2 id="sec-empty">语义空状态插画（Empty State）</h2>
+            <span class="sec-rule"></span>
+            <div class="seg" role="group" aria-label="空状态场景">
+              <button type="button" data-empty="sync" aria-pressed="true">等待同步</button>
+              <button type="button" data-empty="canvas" aria-pressed="false">空白画布</button>
+              <button type="button" data-empty="search" aria-pressed="false">无匹配结果</button>
+            </div>
+          </div>
+
+          <div class="draft-card">
+            <div class="empty-shell" id="emptyShell"></div>
+          </div>
+        </section>
+
+        <footer class="sheet-foot">
+          <span>灵感来源：<a href="https://x.com/okazz_/status/2130616454798307347" target="_blank" rel="noopener noreferrer">Okazz (@okazz_) · x.com/okazz_/status/2130616454798307347 ↗</a></span>
+          <a href="../bauhaus-glyph-grid/">查看源图元网格 →</a>
+        </footer>
+      </div>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </main>
+
+    <script>
+      const stage = document.getElementById('stage');
+      const tokenGrid = document.getElementById('tokenGrid');
+      const identInput = document.getElementById('identInput');
+      const identPreview = document.getElementById('identPreview');
+      const emptyShell = document.getElementById('emptyShell');
+      const toastEl = document.getElementById('toast');
+
+      const THEMES = {
+        light: {
+          paper: '#F3F3F3',
+          card: '#FFFFFF',
+          ink: '#121212',
+          red: '#E64E44',
+          yellow: '#FECB58',
+          deep: '#314D94',
+          sky: '#4BABDB',
+        },
+        dark: {
+          paper: '#141414',
+          card: '#1C1C1E',
+          ink: '#ECECEC',
+          red: '#EF5B51',
+          yellow: '#FFD166',
+          deep: '#4668BD',
+          sky: '#5CC0EF',
+        },
+      };
+
+      const TOKEN_SPECS = [
+        { key: 'paper', name: '纸面底色', role: 'Canvas' },
+        { key: 'ink', name: '结构墨线', role: 'Stroke / Text' },
+        { key: 'deep', name: '钴蓝锚点', role: 'Primary' },
+        { key: 'red', name: '朱红焦点', role: 'Action / Alert' },
+        { key: 'sky', name: '天蓝信息', role: 'Info / Sync' },
+        { key: 'yellow', name: '铬黄点缀', role: 'Highlight' },
+      ];
+
+      const EMPTY_STATES = {
+        sync: {
+          motif: 7,
+          colors: [2, 3, 1],
+          title: '等待设备双向同步',
+          desc: '当前工作区尚未连接远端节点。建立连接后，本地变更将以纯矢量增量方式自动同步。',
+          cta: '连接节点',
+        },
+        canvas: {
+          motif: 0,
+          colors: [0, 3, 2],
+          title: '画布尚无图元',
+          desc: '以十字准星为起点创建你的第一个模块，所有元素都会自动吸附到 8px 制图网格。',
+          cta: '新建模块',
+        },
+        search: {
+          motif: 4,
+          colors: [1, 0, 2],
+          title: '未找到匹配条目',
+          desc: '尝试缩短关键词，或切换筛选色标查看其他分类下的全部记录。',
+          cta: '重置筛选',
+        },
+      };
+
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      let surface = prefersDark ? 'dark' : 'light';
+      let currentEmpty = 'sync';
+      let latestIdentSvg = '';
+
+      function hashString(str) {
+        let h = 2166136261 >>> 0;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return h >>> 0;
+      }
+
+      function polar(cx, cy, r, deg) {
+        const rad = (deg * Math.PI) / 180;
+        return [+(cx + r * Math.cos(rad)).toFixed(2), +(cy + r * Math.sin(rad)).toFixed(2)];
+      }
+
+      function arcPath(cx, cy, r, startDeg, endDeg) {
+        const [x1, y1] = polar(cx, cy, r, startDeg);
+        const [x2, y2] = polar(cx, cy, r, endDeg);
+        const delta = ((endDeg - startDeg) % 360 + 360) % 360;
+        return `M ${x1} ${y1} A ${r} ${r} 0 ${delta > 180 ? 1 : 0} 1 ${x2} ${y2}`;
+      }
+
+      function buildGlyphSvg(motif, colorIdx, rot, flipX, theme, sw = 2.6, standalone = false) {
+        const palette = [theme.red, theme.yellow, theme.deep, theme.sky];
+        const [c1, c2, c3] = colorIdx.map((i) => palette[i % 4]);
+        const ink = theme.ink;
+        const line = `fill="none" stroke="${ink}" stroke-width="${sw}" stroke-linecap="butt" stroke-linejoin="miter"`;
+        let inner = '';
+
+        switch (motif % 9) {
+          case 0:
+            inner = `<rect x="28" y="28" width="52" height="52" fill="${c1}"/><g ${line}><line x1="18" y1="8" x2="18" y2="88"/><line x1="8" y1="18" x2="62" y2="18"/></g><circle cx="70" cy="18" r="3.2" fill="${c2}"/><circle cx="79" cy="18" r="3.2" fill="${c2}"/>`;
+            break;
+          case 1:
+            inner = `<g ${line}><path d="${arcPath(50, 52, 37, -90, 180)}"/><line x1="50" y1="15" x2="50" y2="57"/><line x1="87" y1="52" x2="64" y2="52"/><line x1="27" y1="81" x2="27" y2="35"/><line x1="39" y1="87" x2="39" y2="27"/></g><circle cx="50" cy="57" r="4.1" fill="${c1}"/><circle cx="64" cy="52" r="4.1" fill="${c2}"/><circle cx="27" cy="35" r="4.1" fill="${c3}"/><circle cx="39" cy="27" r="4.1" fill="${c3}"/>`;
+            break;
+          case 2:
+            inner = `<rect x="14" y="20" width="20" height="20" fill="${c1}"/><rect x="34" y="40" width="20" height="20" fill="${c2}"/><line x1="12" y1="60" x2="88" y2="60" ${line}/><circle cx="52" cy="72" r="4.2" fill="${c3}"/><circle cx="66" cy="72" r="4.2" fill="${c3}"/><circle cx="80" cy="72" r="4.2" fill="${c3}"/>`;
+            break;
+          case 3:
+            inner = `<circle cx="46" cy="54" r="31" fill="${c1}"/><g ${line}><path d="${arcPath(46, 54, 41, -88, -4)}"/><path d="M 55 18 Q 66 32 82 40"/><path d="M 73 14 Q 63 29 58 43"/><path d="M 85 25 Q 72 34 62 47"/></g>`;
+            break;
+          case 4: {
+            const [x1, y1] = polar(50, 50, 33, -24);
+            const [x2, y2] = polar(50, 50, 33, -56);
+            inner = `<circle cx="50" cy="50" r="20.5" fill="${c1}"/><path d="${arcPath(50, 50, 33, 6, 276)}" ${line}/><circle cx="${x1}" cy="${y1}" r="3.9" fill="${c2}"/><circle cx="${x2}" cy="${y2}" r="3.9" fill="${c2}"/>`;
+            break;
+          }
+          case 5:
+            inner = `<rect x="29" y="29" width="18" height="18" fill="${c1}"/><g ${line}><line x1="10" y1="26" x2="88" y2="26"/><line x1="26" y1="10" x2="26" y2="88"/><line x1="84" y1="26" x2="26" y2="84"/><line x1="47" y1="12" x2="47" y2="84"/></g>`;
+            break;
+          case 6:
+            inner = `<circle cx="55" cy="45" r="33" fill="${c1}"/><g ${line}><line x1="11" y1="33" x2="36" y2="33"/><line x1="11" y1="51" x2="54" y2="51"/><line x1="11" y1="69" x2="72" y2="69"/><line x1="30" y1="33" x2="30" y2="87"/><line x1="48" y1="51" x2="48" y2="87"/><line x1="66" y1="69" x2="66" y2="87"/></g>`;
+            break;
+          case 7:
+            inner = `<g ${line}><line x1="12" y1="36" x2="62" y2="36"/><polygon points="46,21 63,36 46,51"/><line x1="38" y1="64" x2="88" y2="64"/><polygon points="54,49 37,64 54,79"/></g><circle cx="72" cy="36" r="2.8" fill="${c1}"/><circle cx="81" cy="36" r="2.8" fill="${c1}"/><circle cx="24" cy="64" r="2.6" fill="${c2}"/>`;
+            break;
+          default:
+            inner = `<circle cx="65" cy="40" r="24" fill="${c1}"/><polyline points="20,81 20,21 82,21" ${line}/><circle cx="20" cy="82" r="5.1" fill="${c2}"/><circle cx="13" cy="14" r="2.5" fill="${c3}"/>`;
+            break;
+        }
+
+        const tf = `rotate(${rot} 50 50)${flipX ? ' translate(100 0) scale(-1 1)' : ''}`;
+        const ns = standalone ? ' xmlns="http://www.w3.org/2000/svg"' : '';
+        return `<svg${ns} viewBox="0 0 100 100" aria-hidden="true"><g transform="${tf}">${inner}</g></svg>`;
+      }
+
+      function renderTokens() {
+        const theme = THEMES[surface];
+        tokenGrid.innerHTML = '';
+        TOKEN_SPECS.forEach((spec) => {
+          const hex = theme[spec.key];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'token-card';
+          btn.innerHTML = `
+            <div class="token-chip" style="background: ${hex}"></div>
+            <div class="token-name">${spec.name}</div>
+            <div class="token-meta"><span>${spec.role}</span><span>${hex}</span></div>
+          `;
+          btn.addEventListener('click', () => copyText(hex, `已复制 ${spec.name} ${hex}`));
+          tokenGrid.appendChild(btn);
+        });
+      }
+
+      function renderIdenticon() {
+        const theme = THEMES[surface];
+        const h = hashString((identInput.value || 'bauhaus').trim());
+        const motif = h % 9;
+        const rot = ((h >>> 4) % 4) * 90;
+        const flipX = Boolean((h >>> 7) & 1);
+        const c1 = (h >>> 9) % 4;
+        const c2 = (c1 + 1 + ((h >>> 11) % 3)) % 4;
+        const c3 = [0, 1, 2, 3].find((i) => i !== c1 && i !== c2) ?? 0;
+
+        latestIdentSvg = buildGlyphSvg(motif, [c1, c2, c3], rot, flipX, theme, 2.8, true);
+        const inlineSvg = buildGlyphSvg(motif, [c1, c2, c3], rot, flipX, theme, 2.8, false);
+
+        identPreview.innerHTML = [68, 44, 28]
+          .map(
+            (sz) => `
+            <div class="avatar-box">
+              <div class="avatar-frame" style="width:${sz}px;height:${sz}px">${inlineSvg}</div>
+              <span>${sz}px</span>
+            </div>`
+          )
+          .join('');
+      }
+
+      function renderEmptyState() {
+        const theme = THEMES[surface];
+        const cfg = EMPTY_STATES[currentEmpty];
+        const svg = buildGlyphSvg(cfg.motif, cfg.colors, 0, false, theme, 2.4, false);
+        emptyShell.innerHTML = `
+          <div class="empty-glyph">${svg}</div>
+          <h3>${cfg.title}</h3>
+          <p>${cfg.desc}</p>
+          <button type="button" class="bh-btn bh-btn--outline" id="emptyCta">${cfg.cta}</button>
+        `;
+        document.getElementById('emptyCta').addEventListener('click', () => {
+          showToast(`触发空状态动作：${cfg.cta}`);
+        });
+      }
+
+      function renderAll() {
+        stage.dataset.surface = surface;
+        document.querySelectorAll('[data-surface-btn]').forEach((el) => {
+          el.setAttribute('aria-pressed', String(el.dataset.surfaceBtn === surface));
+        });
+        document.querySelectorAll('[data-empty]').forEach((el) => {
+          el.setAttribute('aria-pressed', String(el.dataset.empty === currentEmpty));
+        });
+        renderTokens();
+        renderIdenticon();
+        renderEmptyState();
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.dataset.open = 'true';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.dataset.open = 'false';
+        }, 1800);
+      }
+
+      async function copyText(text, msg) {
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast(msg);
+        } catch {
+          showToast('当前环境不允许自动剪贴板');
+        }
+      }
+
+      document.querySelectorAll('[data-surface-btn]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          surface = btn.dataset.surfaceBtn;
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll('[data-empty]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentEmpty = btn.dataset.empty;
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll('#stepperTrack .step-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = Number(btn.dataset.step);
+          document.querySelectorAll('#stepperTrack .step-btn').forEach((item) => {
+            const n = Number(item.dataset.step);
+            item.dataset.state = n < target ? 'done' : n === target ? 'active' : 'todo';
+          });
+        });
+      });
+
+      identInput.addEventListener('input', renderIdenticon);
+      document.getElementById('copyIdentSvg').addEventListener('click', () => {
+        copyText(latestIdentSvg, '已复制几何徽章 SVG');
+      });
+      document.getElementById('primaryAction').addEventListener('click', () => {
+        showToast('已触发主行动：发布版本');
+      });
+
+      renderAll();
+    </script>
+  </body>
+</html>
