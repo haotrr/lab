@@ -403,17 +403,17 @@
     };
 
     document.getElementById("publishers-grid").innerHTML = PUBLISHERS.map((p) => `
-      <a class="badge-item" href="#panel-publishers">
+      <article class="badge-item" tabindex="0">
         <span class="pub-mark" style="--mark-bg: ${p.bg}; --mark-fg: ${p.fg};">${p.mark}</span>
         <span class="badge-label">${p.name}</span>
-      </a>
+      </article>
     `).join("");
 
     document.getElementById("contributors-grid").innerHTML = CONTRIBUTORS.map((name, i) => `
-      <a class="badge-item" href="#panel-contributors">
+      <article class="badge-item" tabindex="0">
         <span class="avatar-mark" style="--avatar-bg: ${AVATAR_PALETTES[i % AVATAR_PALETTES.length][0]};">${avatarSVG(i)}</span>
         <span class="badge-label">${name}</span>
-      </a>
+      </article>
     `).join("");
 
     const panelPub = document.getElementById("panel-publishers");

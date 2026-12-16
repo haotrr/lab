@@ -660,7 +660,7 @@
           ${laurelSVG("right")}
         </div>
         <div class="rank-grid">
-          <a class="top-one" href="#unit-${unit.id}" aria-label="第 1 名：${top1.title}，评分 ${top1.rating}">
+          <article class="top-one" tabindex="0" aria-label="第 1 名：${top1.title}，评分 ${top1.rating}">
             <div class="cover" style="--cover-bg: linear-gradient(155deg, ${top1.palette[1]} 0%, ${top1.palette[0]} 100%);">
               <span class="rank-badge">1</span>
               <span class="rating-pill">${top1.rating}</span>
@@ -668,10 +668,10 @@
             </div>
             <div class="book-title">${top1.title}</div>
             <div class="book-meta">${top1.meta}</div>
-          </a>
+          </article>
           <div class="rest-grid">
             ${rest.map((b, i) => `
-              <a class="book-item" href="#unit-${unit.id}" aria-label="第 ${i + 2} 名：${b.title}，评分 ${b.rating}">
+              <article class="book-item" tabindex="0" aria-label="第 ${i + 2} 名：${b.title}，评分 ${b.rating}">
                 <div class="cover" style="--cover-bg: linear-gradient(155deg, ${b.palette[1]} 0%, ${b.palette[0]} 100%);">
                   <span class="rank-badge">${i + 2}</span>
                   <span class="rating-pill">${b.rating}</span>
@@ -681,7 +681,7 @@
                   <div class="book-title">${b.title}</div>
                   <div class="book-meta">${b.meta}</div>
                 </div>
-              </a>
+              </article>
             `).join("")}
           </div>
         </div>
