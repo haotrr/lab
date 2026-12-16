@@ -1,0 +1,32 @@
+web/catalog.json
+  h_407642ed4ce5a5 2-40
+web/entries/scroll-ambient-transition/index.html
+  h_407642ed4ce5a5 1-562
+web/entries/scroll-ambient-transition/meta.json
+  h_407642ed4ce5a5 1-6
+web/entries/scroll-ambient-transition/notes.md
+  h_407642ed4ce5a5 1-18
+web/entries/scroll-blur-reveal/index.html
+  h_407642ed4ce5a5 1-504
+web/entries/scroll-blur-reveal/meta.json
+  h_407642ed4ce5a5 1-6
+web/entries/scroll-blur-reveal/notes.md
+  h_407642ed4ce5a5 1-17
+web/entries/sticky-dot-ranking/index.html
+  h_407642ed4ce5a5 1-751
+web/entries/sticky-dot-ranking/meta.json
+  h_407642ed4ce5a5 1-6
+web/entries/sticky-dot-ranking/notes.md
+  h_407642ed4ce5a5 1-18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "501bd2feeb449a8dd04bac58e26fdf6985ec1895",
+  "prompts": {},
+  "humans": {
+    "h_407642ed4ce5a5": {
+      "author": "haotrr <haotrrdot@gmail.com>"
+    }
+  }
+}
