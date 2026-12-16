@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Scroll Blur Reveal — Lab</title>
+  <link rel="stylesheet" href="../../shared/base.css" />
+  <link rel="stylesheet" href="../../shared/entry.css" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --blur-px: 0px;
+      --veil-alpha: 0.2;
+      --hero-opacity: 1;
+      --hero-y: 0px;
+      --art-scale: 1;
+      --fg: rgba(255, 255, 255, 0.9);
+      --fg-muted: rgba(255, 255, 255, 0.56);
+      --gold: rgb(255, 230, 155);
+      --gold-soft: rgba(255, 230, 155, 0.32);
+      --surface-hud: rgba(0, 0, 0, 0.52);
+      --border-hud: rgba(255, 255, 255, 0.14);
+    }
+
+    body {
+      display: block;
+      background: #000000;
+      color: var(--fg);
+      overflow-x: clip;
+    }
+
+    /* 顶部纯黑渐隐栏（与豆瓣 page-header-desktop 一致） */
+    .entry-bar {
+      position: fixed;
+      inset: 0 0 auto 0;
+      z-index: 40;
+      min-height: 90px;
+      border-bottom: none;
+      background: linear-gradient(rgb(0, 0, 0) 0%, rgba(0, 0, 0, 0) 100%);
+      backdrop-filter: none;
+      padding: 16px 28px 32px;
+      color: var(--fg);
+      pointer-events: none;
+    }
+
+    .entry-bar a,
+    .entry-bar h1 {
+      pointer-events: auto;
+    }
+
+    .entry-bar a {
+      color: var(--fg-muted);
+    }
+
+    .entry-bar a:hover {
+      color: var(--fg);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    /* 长滚动轨道：纯 CSS sticky 替代 GSAP pin */
+    .intro-track {
+      position: relative;
+      height: 360vh;
+    }
+
+    .intro-stage {
+      position: sticky;
+      top: 0;
+      height: 100dvh;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(
+        rgb(0, 0, 0) 0%,
+        rgb(0, 0, 0) 58%,
+        rgb(19, 43, 24) 95%,
+        rgb(19, 43, 24) 100%
+      );
+    }
+
+    /* 还原豆瓣《水何澹澹》暗绿松影光斑画幅：深林墨绿 + 暖金微光 + 暗影水波，blur 后形成电影级散景 */
+    .intro-art {
+      position: absolute;
+      inset: -6%;
+      transform: scale(var(--art-scale));
+      will-change: transform;
+      background:
+        radial-gradient(ellipse 46% 36% at 24% 34%, rgba(114, 152, 82, 0.46), transparent 68%),
+        radial-gradient(ellipse 38% 34% at 72% 28%, rgba(196, 174, 114, 0.28), transparent 66%),
+        radial-gradient(ellipse 56% 42% at 54% 64%, rgba(44, 98, 56, 0.62), transparent 72%),
+        radial-gradient(circle at 22% 80%, rgba(186, 204, 192, 0.26), transparent 36%),
+        radial-gradient(ellipse 60% 45% at 82% 78%, rgba(36, 72, 44, 0.56), transparent 68%),
+        linear-gradient(180deg, rgb(6, 16, 8) 0%, rgb(19, 43, 24) 55%, rgb(10, 24, 13) 100%);
+    }
+
+    .intro-art svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.78;
+    }
+
+    /* 豆瓣同款上下遮罩 + 动态景深虚化层（backdrop-filter: blur(0 → 80px)） */
+    .intro-blur-mask {
+      position: absolute;
+      inset: 0;
+      backdrop-filter: blur(var(--blur-px));
+      -webkit-backdrop-filter: blur(var(--blur-px));
+      background:
+        linear-gradient(rgba(0, 0, 0, 0.64) 0%, rgba(0, 0, 0, 0) 42%),
+        linear-gradient(to top, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0) 42%),
+        rgba(0, 0, 0, var(--veil-alpha));
+      will-change: backdrop-filter;
+    }
+
+    /* 首屏标题与徽章 */
+    .intro-hero {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 24px;
+      opacity: var(--hero-opacity);
+      transform: translate3d(0, var(--hero-y), 0);
+      will-change: opacity, transform;
+      pointer-events: none;
+    }
+
+    .emblem {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 22px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 230, 155, 0.36);
+      display: grid;
+      place-items: center;
+      color: var(--gold);
+      background: linear-gradient(135deg, rgba(255, 230, 155, 0.16), rgba(0, 0, 0, 0.36));
+    }
+
+    .intro-hero h2 {
+      margin: 0 0 14px;
+      font-size: clamp(32px, 5vw, 58px);
+      font-weight: 500;
+      letter-spacing: 0.24em;
+      text-indent: 0.24em;
+      color: var(--gold);
+      font-family: "Songti SC", "Noto Serif SC", Georgia, serif;
+    }
+
+    .intro-hero p {
+      margin: 0;
+      font-size: 13px;
+      letter-spacing: 0.34em;
+      text-indent: 0.34em;
+      color: rgba(255, 230, 155, 0.72);
+    }
+
+    .scroll-cue {
+      margin-top: 56px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    .scroll-cue-line {
+      width: 1px;
+      height: 36px;
+      background: linear-gradient(to bottom, var(--gold), transparent);
+      animation: cuePulse 2.2s var(--ease-in-out) infinite;
+    }
+
+    @keyframes cuePulse {
+      0%, 100% { transform: scaleY(0.5); opacity: 0.35; transform-origin: top; }
+      50% { transform: scaleY(1); opacity: 1; transform-origin: top; }
+    }
+
+    /* 寄语诗行层（还原豆瓣《水何澹澹》居中偏左排版） */
+    .intro-poem {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      display: grid;
+      place-items: center;
+      padding: 96px 24px;
+      pointer-events: none;
+    }
+
+    .poem-box {
+      width: min(440px, 100%);
+      font-family: "Songti SC", "Noto Serif SC", Georgia, serif;
+    }
+
+    .poem-heading {
+      text-align: center;
+      font-size: 17px;
+      letter-spacing: 0.38em;
+      text-indent: 0.38em;
+      color: rgba(255, 255, 255, 0.9);
+      margin: 0 0 40px;
+    }
+
+    .stanza {
+      margin: 0 0 26px;
+      font-size: clamp(15px, 1.45vw, 17px);
+      line-height: 2.05;
+      color: rgba(255, 255, 255, 0.86);
+      opacity: 0;
+      transform: translate3d(0, 22px, 0);
+      will-change: opacity, transform;
+    }
+
+    .stanza.sign {
+      margin-top: 34px;
+      font-size: 13px;
+      letter-spacing: 0.16em;
+      color: rgba(255, 255, 255, 0.45);
+    }
+
+    /* 过渡到纯黑 + 底部深绿反光的引语衔接区 */
+    .after-section {
+      min-height: 76dvh;
+      display: grid;
+      place-items: center;
+      padding: 80px 24px 120px;
+      background: linear-gradient(
+        rgb(0, 0, 0) 0%,
+        rgb(0, 0, 0) 60%,
+        rgb(38, 52, 28) 95%,
+        rgb(38, 52, 28) 100%
+      );
+      text-align: center;
+    }
+
+    .after-card {
+      max-width: 500px;
+    }
+
+    .after-card h3 {
+      margin: 0 0 14px;
+      font-size: 20px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      color: var(--gold);
+      font-family: "Songti SC", "Noto Serif SC", Georgia, serif;
+    }
+
+    .after-card p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.9;
+      color: var(--fg-muted);
+    }
+
+    /* 右下角进度与模糊度调参条 */
+    .hud {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--surface-hud);
+      border: 1px solid var(--border-hud);
+      backdrop-filter: blur(14px);
+      font-size: 12px;
+      color: var(--fg);
+    }
+
+    .hud-progress {
+      width: 56px;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      overflow: hidden;
+    }
+
+    .hud-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--gold);
+    }
+
+    .hud label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--fg-muted);
+      font-size: 11px;
+    }
+
+    .hud input[type="range"] {
+      width: 68px;
+      accent-color: var(--gold);
+    }
+
+    .hud button {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-hud);
+      background: transparent;
+      font-size: 11px;
+      cursor: pointer;
+      color: var(--fg-muted);
+    }
+
+    .hud button:hover {
+      color: var(--gold);
+      border-color: var(--gold-soft);
+    }
+
+    @media (max-width: 640px) {
+      .hud {
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        justify-content: space-between;
+        border-radius: 14px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .intro-track {
+        height: auto;
+      }
+      .intro-stage {
+        position: relative;
+        height: auto;
+        min-height: 100dvh;
+        padding: 96px 24px 72px;
+      }
+      .intro-blur-mask {
+        backdrop-filter: blur(48px);
+        -webkit-backdrop-filter: blur(48px);
+      }
+      .intro-hero {
+        display: none;
+      }
+      .intro-poem {
+        position: relative;
+        padding: 0;
+      }
+      .stanza {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="entry-bar">
+    <a href="../../">← Lab</a>
+    <h1>Scroll Blur Reveal</h1>
+  </header>
+
+  <section class="intro-track" id="intro-track" aria-label="开屏景深模糊与寄语揭示">
+    <div class="intro-stage">
+      <!-- 深林墨绿 + 暖金光斑画幅 -->
+      <div class="intro-art" aria-hidden="true">
+        <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none">
+          <path d="M-80 650C180 510 380 490 610 590C850 695 1060 470 1520 590V940H-80V650Z" fill="#09180c" fill-opacity="0.78"/>
+          <path d="M-60 755C260 635 560 680 860 735C1100 778 1280 675 1520 735V940H-60V755Z" fill="#040c06" fill-opacity="0.88"/>
+          <ellipse cx="420" cy="320" rx="220" ry="110" transform="rotate(-12 420 320)" fill="#6e8c4c" fill-opacity="0.34"/>
+          <ellipse cx="960" cy="270" rx="180" ry="120" fill="#c7b273" fill-opacity="0.22"/>
+          <circle cx="310" cy="720" r="130" fill="#d2dcd4" fill-opacity="0.2"/>
+        </svg>
+      </div>
+
+      <!-- 动态景深模糊遮罩 -->
+      <div class="intro-blur-mask" aria-hidden="true"></div>
+
+      <!-- 阶段一：开屏标题 -->
+      <div class="intro-hero">
+        <div class="emblem" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+            <path d="M3 16c3-4 6-6 9-6s6 2 9 6"/>
+            <path d="M3 11c3-4 6-6 9-6s6 2 9 6" opacity="0.6"/>
+            <path d="M3 20c3-3 6-4.5 9-4.5s6 1.5 9 4.5" opacity="0.4"/>
+          </svg>
+        </div>
+        <h2>水何澹澹</h2>
+        <p>2026 ANNUAL READING</p>
+        <div class="scroll-cue">
+          <span>向下滚动</span>
+          <span class="scroll-cue-line"></span>
+        </div>
+      </div>
+
+      <!-- 阶段二：诗意寄语逐节浮现 -->
+      <div class="intro-poem">
+        <div class="poem-box">
+          <p class="poem-heading stanza" data-start="0.20" data-end="0.36">- 水 何 澹 澹 -</p>
+          <p class="stanza" data-start="0.26" data-end="0.44">
+            一滴水涌出，<br />我们从彼此的眼角认出相似的潮湿
+          </p>
+          <p class="stanza" data-start="0.38" data-end="0.56">
+            一场雨落下，<br />时间随命运的流向刻下生命的纹理
+          </p>
+          <p class="stanza" data-start="0.50" data-end="0.68">
+            风将大海摇撼，<br />时代的洪波冲散心灵的堤坝，<br />却用记忆的沙粒堆成新的岛屿
+          </p>
+          <p class="stanza" data-start="0.62" data-end="0.80">
+            2026<br />海水何澹澹，山岛自竦峙
+          </p>
+          <p class="stanza sign" data-start="0.72" data-end="0.88">—— 滚动驱动景深散景与逐段揭示</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="after-section">
+    <div class="after-card">
+      <h3>Sticky 解除，进入纯黑引语过渡</h3>
+      <p>
+        底部采用豆瓣同款 <code>linear-gradient(#000 60%, rgb(38,52,28) 95%)</code>，让开屏散景与下方榜单自然衔接。
+      </p>
+    </div>
+  </section>
+
+  <aside class="hud" aria-label="景深模糊参数">
+    <div class="hud-progress" aria-hidden="true">
+      <div class="hud-progress-fill" id="progress-fill"></div>
+    </div>
+    <span class="tabular-nums" id="progress-text">0%</span>
+    <label>
+      Blur
+      <input type="range" id="blur-max" min="24" max="96" value="80" />
+    </label>
+    <button type="button" id="replay-btn">重播</button>
+  </aside>
+
+  <script>
+    const root = document.documentElement;
+    const track = document.getElementById("intro-track");
+    const stanzas = Array.from(document.querySelectorAll(".stanza"));
+    const progressFill = document.getElementById("progress-fill");
+    const progressText = document.getElementById("progress-text");
+    const blurMaxInput = document.getElementById("blur-max");
+    const replayBtn = document.getElementById("replay-btn");
+    const reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    const smoothstep = (v) => v * v * (3 - 2 * v);
+    const rangeProgress = (p, start, end) => smoothstep(clamp01((p - start) / (end - start)));
+
+    const update = () => {
+      if (reducedQuery.matches) return;
+
+      const rect = track.getBoundingClientRect();
+      const scrollable = Math.max(track.offsetHeight - window.innerHeight, 1);
+      const p = clamp01(-rect.top / scrollable);
+
+      const heroOut = rangeProgress(p, 0.0, 0.25);
+      root.style.setProperty("--hero-opacity", (1 - heroOut).toFixed(3));
+      root.style.setProperty("--hero-y", `${(-44 * heroOut).toFixed(1)}px`);
+
+      const maxBlur = Number(blurMaxInput.value) || 80;
+      const blurT = rangeProgress(p, 0.05, 0.45);
+      root.style.setProperty("--blur-px", `${(maxBlur * blurT).toFixed(1)}px`);
+      root.style.setProperty("--veil-alpha", (0.18 + 0.16 * blurT).toFixed(3));
+      root.style.setProperty("--art-scale", (1 + 0.08 * blurT).toFixed(4));
+
+      stanzas.forEach((el) => {
+        const s = Number(el.dataset.start);
+        const e = Number(el.dataset.end);
+        const t = rangeProgress(p, s, e);
+        el.style.opacity = t.toFixed(3);
+        el.style.transform = `translate3d(0, ${(22 * (1 - t)).toFixed(1)}px, 0)`;
+      });
+
+      progressFill.style.width = `${(p * 100).toFixed(1)}%`;
+      progressText.textContent = `${Math.round(p * 100)}%`;
+    };
+
+    let rafId = 0;
+    const schedule = () => {
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        update();
+      });
+    };
+
+    blurMaxInput.addEventListener("input", schedule);
+    replayBtn.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: reducedQuery.matches ? "auto" : "smooth" });
+    });
+
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
+    reducedQuery.addEventListener("change", update);
+
+    update();
+  </script>
+</body>
+</html>

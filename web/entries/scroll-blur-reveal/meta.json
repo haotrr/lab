@@ -1,0 +1,6 @@
+{
+  "title": "Scroll Blur Reveal",
+  "summary": "原生 sticky 钉住开屏画幅，随滚动驱动景深虚化（backdrop-filter）与诗意寄语逐节浮现，参考豆瓣 2026 年度读书榜单开屏。",
+  "tags": ["scroll", "blur", "sticky", "reveal", "editorial"],
+  "created": "2026-12-16"
+}

@@ -1,5 +1,44 @@
 [
   {
+    "slug": "scroll-ambient-transition",
+    "title": "Scroll Ambient Transition",
+    "summary": "随滚动无硬切缝过渡的全屏章节氛围背景：三层叠加渐变、四向暗角、流动水纹与顶部消融遮罩，参考豆瓣 2026 年度读书榜单。",
+    "tags": [
+      "scroll",
+      "gradient",
+      "ambient",
+      "transition",
+      "editorial"
+    ],
+    "created": "2026-12-16"
+  },
+  {
+    "slug": "scroll-blur-reveal",
+    "title": "Scroll Blur Reveal",
+    "summary": "原生 sticky 钉住开屏画幅，随滚动驱动景深虚化（backdrop-filter）与诗意寄语逐节浮现，参考豆瓣 2026 年度读书榜单开屏。",
+    "tags": [
+      "scroll",
+      "blur",
+      "sticky",
+      "reveal",
+      "editorial"
+    ],
+    "created": "2026-12-16"
+  },
+  {
+    "slug": "sticky-dot-ranking",
+    "title": "Sticky Dot Ranking",
+    "summary": "多单元榜单的吸顶色点导航、底部上下单元胶囊切换与 1 大 9 小非对称 10 强栅格，参考豆瓣 2026 年度读书榜单。",
+    "tags": [
+      "layout",
+      "grid",
+      "sticky",
+      "navigation",
+      "editorial"
+    ],
+    "created": "2026-12-16"
+  },
+  {
     "slug": "bauhaus-glyph-grid",
     "title": "Bauhaus Glyph Grid",
     "summary": "包豪斯三层叠构几何图元网格：9 种原型、出头墨线、克制四色与 SVG 导出。",

@@ -1,0 +1,6 @@
+{
+  "title": "Sticky Dot Ranking",
+  "summary": "多单元榜单的吸顶色点导航、底部上下单元胶囊切换与 1 大 9 小非对称 10 强栅格，参考豆瓣 2026 年度读书榜单。",
+  "tags": ["layout", "grid", "sticky", "navigation", "editorial"],
+  "created": "2026-12-16"
+}

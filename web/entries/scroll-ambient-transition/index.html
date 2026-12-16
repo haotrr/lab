@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Scroll Ambient Transition — Lab</title>
+  <link rel="stylesheet" href="../../shared/base.css" />
+  <link rel="stylesheet" href="../../shared/entry.css" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --color-start: rgb(14, 34, 10);
+      --color-glow: rgb(20, 53, 26);
+      --next-start: rgb(0, 0, 0);
+      --next-glow: rgb(38, 52, 28);
+      --blend: 0;
+      --wave-shift: 0px;
+      --fg: rgba(255, 255, 255, 0.9);
+      --fg-muted: rgba(255, 255, 255, 0.56);
+      --gold: rgb(255, 230, 155);
+      --gold-dim: rgba(255, 230, 155, 0.34);
+      --pill-bg: rgba(0, 0, 0, 0.44);
+      --pill-border: rgba(255, 255, 255, 0.16);
+    }
+
+    body {
+      display: block;
+      background: #000000;
+      color: var(--fg);
+      overflow-x: hidden;
+    }
+
+    /* 顶部纯黑渐隐栏（还原豆瓣 page-header-desktop） */
+    .entry-bar {
+      position: fixed;
+      inset: 0 0 auto 0;
+      z-index: 40;
+      min-height: 90px;
+      border-bottom: none;
+      background: linear-gradient(rgb(0, 0, 0) 0%, rgba(0, 0, 0, 0) 100%);
+      backdrop-filter: none;
+      padding: 16px 28px 32px;
+      color: var(--fg);
+      pointer-events: none;
+    }
+
+    .entry-bar a,
+    .entry-bar h1,
+    .entry-bar .chapter-badge {
+      pointer-events: auto;
+    }
+
+    .entry-bar a {
+      color: var(--fg-muted);
+    }
+
+    .entry-bar a:hover {
+      color: var(--fg);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .entry-bar .chapter-badge {
+      margin-left: auto;
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      color: var(--gold);
+    }
+
+    /* 核心：复刻豆瓣 page-transition 三层布光结构
+       1) start: 深邃主底色
+       2) cover: 右上角流动水纹 + 四向底色羽化遮罩（边缘零接缝融入）
+       3) end:   底部 50% 同色系微亮漫反射光 + 下一章平滑叠入 */
+    .ambient-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .ambient-plane {
+      position: absolute;
+      inset: 0;
+    }
+
+    .ambient-plane.current {
+      background-color: var(--color-start);
+    }
+
+    .ambient-plane.current::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(
+        rgba(255, 255, 255, 0) 48%,
+        var(--color-glow) 100%
+      );
+    }
+
+    .ambient-plane.next {
+      background-color: var(--next-start);
+      opacity: var(--blend);
+    }
+
+    .ambient-plane.next::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(
+        rgba(255, 255, 255, 0) 48%,
+        var(--next-glow) 100%
+      );
+    }
+
+    /* 右上角径向羽化水纹层（使用 CSS mask-image 直接透明溶边，底部漫光下依然 100% 无接缝） */
+    .ambient-cover {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: min(980px, 76vw);
+      height: min(680px, 72vh);
+      opacity: 0.78;
+      transition: opacity 280ms var(--ease-out);
+      overflow: hidden;
+      -webkit-mask-image: radial-gradient(ellipse 78% 76% at 80% 24%, #000 12%, transparent 74%);
+      mask-image: radial-gradient(ellipse 78% 76% at 80% 24%, #000 12%, transparent 74%);
+    }
+
+    .ambient-cover svg {
+      width: 100%;
+      height: 100%;
+      transform: translate3d(0, var(--wave-shift), 0) scale(1.06);
+      will-change: transform;
+    }
+
+    .ambient-layer[data-waves="off"] .ambient-cover {
+      opacity: 0;
+    }
+
+    /* 极细腻的胶片颗粒层，消除 8bit 渐变色带 */
+    .ambient-grain {
+      position: absolute;
+      inset: 0;
+      opacity: 0.04;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      transition: opacity 280ms var(--ease-out);
+    }
+
+    .ambient-layer[data-grain="off"] .ambient-grain {
+      opacity: 0;
+    }
+
+    /* 前景透明章节流 */
+    .chapters {
+      position: relative;
+      z-index: 10;
+    }
+
+    .chapter {
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 120px 24px;
+    }
+
+    .chapter-inner {
+      width: min(760px, 100%);
+      text-align: center;
+    }
+
+    .chapter-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 12px;
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 18px;
+    }
+
+    .chapter-eyebrow::before,
+    .chapter-eyebrow::after {
+      content: "";
+      width: 26px;
+      height: 1px;
+      background: var(--gold-dim);
+    }
+
+    .chapter-title {
+      margin: 0 0 20px;
+      font-size: clamp(28px, 4.2vw, 48px);
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      line-height: 1.25;
+      color: var(--gold);
+      font-family: "Songti SC", "Noto Serif SC", Georgia, serif;
+    }
+
+    .chapter-desc {
+      margin: 0 auto;
+      max-width: 34em;
+      font-size: clamp(14px, 1.45vw, 17px);
+      line-height: 1.95;
+      color: var(--fg-muted);
+    }
+
+    .quote-card {
+      text-align: left;
+      max-width: 28em;
+      margin: 0 auto;
+    }
+
+    .quote-icon {
+      display: block;
+      margin: 0 auto 28px;
+      color: var(--gold);
+      opacity: 0.78;
+    }
+
+    .quote-card p {
+      margin: 0 0 28px;
+      font-size: clamp(16px, 1.7vw, 19px);
+      line-height: 2.05;
+      color: rgba(255, 255, 255, 0.86);
+      font-family: "Songti SC", "Noto Serif SC", Georgia, serif;
+    }
+
+    .quote-card footer {
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.45);
+    }
+
+    .swatch-row {
+      margin-top: 34px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 11px;
+      font-family: var(--font-mono);
+      color: rgba(255, 255, 255, 0.62);
+    }
+
+    .swatch-pair {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .swatch-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    /* 右下角轻量控制台 */
+    .hud {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 50;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      backdrop-filter: blur(14px);
+      font-size: 12px;
+      color: var(--fg);
+    }
+
+    .hud-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-right: 6px;
+      border-right: 1px solid var(--pill-border);
+    }
+
+    .hud-dot {
+      width: 12px;
+      height: 12px;
+      padding: 0;
+      border-radius: 50%;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      transition: transform 180ms var(--ease-out), border-color 180ms var(--ease-out);
+    }
+
+    .hud-dot:hover {
+      transform: scale(1.2);
+    }
+
+    .hud-dot[aria-current="true"] {
+      border-color: var(--gold);
+      transform: scale(1.25);
+    }
+
+    .hud-meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--fg-muted);
+      min-width: 64px;
+      text-align: center;
+    }
+
+    .hud-toggle {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--pill-border);
+      background: transparent;
+      font-size: 11px;
+      cursor: pointer;
+      color: var(--fg-muted);
+    }
+
+    .hud-toggle[aria-pressed="true"] {
+      color: var(--gold);
+      border-color: var(--gold-dim);
+    }
+
+    @media (max-width: 640px) {
+      .hud {
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        justify-content: space-between;
+        border-radius: 16px;
+      }
+      .entry-bar {
+        padding: 12px 14px 24px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ambient-cover svg {
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="entry-bar">
+    <a href="../../">← Lab</a>
+    <h1>Scroll Ambient Transition</h1>
+    <span class="chapter-badge" id="chapter-badge">01 · 深松绿</span>
+  </header>
+
+  <!-- 豆瓣同款三层布光 + 四向羽化水纹 -->
+  <div class="ambient-layer" id="ambient-layer" data-waves="on" data-grain="on" aria-hidden="true">
+    <div class="ambient-plane current"></div>
+    <div class="ambient-plane next"></div>
+    <div class="ambient-cover">
+      <svg viewBox="0 0 800 600" fill="none" preserveAspectRatio="xMaxYMin slice">
+        <defs>
+          <radialGradient id="rippleA" cx="55%" cy="45%" r="55%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.14"/>
+            <stop offset="55%" stop-color="#ffffff" stop-opacity="0.05"/>
+            <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="rippleB" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.16"/>
+            <stop offset="100%" stop-color="#000000" stop-opacity="0.22"/>
+          </linearGradient>
+        </defs>
+        <path d="M840 -20C640 12 580 120 430 165C280 210 245 340 420 390C595 440 675 340 840 370V-20Z" fill="url(#rippleB)"/>
+        <path d="M840 85C690 122 620 220 490 258C360 296 355 415 500 462C645 509 705 420 840 445V85Z" fill="url(#rippleA)"/>
+        <path d="M840 190C710 232 665 320 545 362C425 404 435 515 595 555C710 584 760 520 840 538V190Z" fill="#000000" fill-opacity="0.26"/>
+        <ellipse cx="520" cy="310" rx="145" ry="74" transform="rotate(-14 520 310)" fill="#000000" fill-opacity="0.24"/>
+        <ellipse cx="590" cy="210" rx="180" ry="52" transform="rotate(-10 590 210)" fill="#ffffff" fill-opacity="0.06"/>
+      </svg>
+    </div>
+    <div class="ambient-grain"></div>
+  </div>
+
+  <!-- 透明前景章节 -->
+  <main class="chapters" id="chapters">
+    <section class="chapter" data-name="01 · 深松绿" data-start="rgb(14, 34, 10)" data-glow="rgb(20, 53, 26)" data-dot="rgb(59, 95, 51)">
+      <div class="chapter-inner">
+        <div class="chapter-eyebrow">Chapter 01</div>
+        <h2 class="chapter-title">水何澹澹</h2>
+        <p class="chapter-desc">
+          高级感的秘诀不是单一纯色，而是「顶部纯黑渐隐 + 中段深邃低饱和底色 + 底部 50% 同色系微亮漫反射光 + 右上角四向羽化水纹」的四层电影布光。
+        </p>
+        <div class="swatch-row">
+          <span class="swatch-pair">
+            <span class="swatch-dot" style="background: rgb(14, 34, 10)"></span>
+            <span class="swatch-dot" style="background: rgb(20, 53, 26)"></span>
+          </span>
+          <span>start rgb(14,34,10) → glow rgb(20,53,26)</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" data-name="02 · 留黑引语" data-start="rgb(0, 0, 0)" data-glow="rgb(38, 52, 28)" data-dot="rgb(38, 52, 28)">
+      <div class="chapter-inner">
+        <blockquote class="quote-card">
+          <svg class="quote-icon" width="28" height="24" viewBox="0 0 28 24" fill="none" stroke="currentColor" stroke-width="1.3">
+            <path d="M2 5c5 0 9 1.5 12 4.5C17 6.5 21 5 26 5v14c-5 0-9 1.5-12 4-3-2.5-7-4-12-4V5Z"/>
+            <path d="M14 9.5V23"/>
+          </svg>
+          <p>去哪里已经不再重要，雨本身才是我们要去触碰的东西。……与出现在我生命中的许多事物一样，它们经过那么漫长的行程，也许就是为了落在我身上。</p>
+          <footer>《落在我身上的雨》 · 纯黑压顶 + 底部 95% 深松绿反光</footer>
+        </blockquote>
+      </div>
+    </section>
+
+    <section class="chapter" data-name="03 · 暮色靛青" data-start="rgb(33, 37, 60)" data-glow="rgb(80, 84, 117)" data-dot="rgb(80, 84, 117)">
+      <div class="chapter-inner">
+        <div class="chapter-eyebrow">Chapter 02</div>
+        <h2 class="chapter-title">年度外国文学 · 暮色靛青</h2>
+        <p class="chapter-desc">
+          底部漫光比主底色抬高一阶亮度与灰蓝调（<code>rgb(33,37,60) → rgb(80,84,117)</code>），像暗蓝夜空下水面泛起的微光，让画面有景深而不闷黑。
+        </p>
+        <div class="swatch-row">
+          <span class="swatch-pair">
+            <span class="swatch-dot" style="background: rgb(33, 37, 60)"></span>
+            <span class="swatch-dot" style="background: rgb(80, 84, 117)"></span>
+          </span>
+          <span>start rgb(33,37,60) → glow rgb(80,84,117)</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" data-name="04 · 青灰海雾" data-start="rgb(70, 100, 107)" data-glow="rgb(114, 121, 117)" data-dot="rgb(109, 139, 146)">
+      <div class="chapter-inner">
+        <div class="chapter-eyebrow">Chapter 03</div>
+        <h2 class="chapter-title">社会纪实 · 青灰海雾</h2>
+        <p class="chapter-desc">
+          低饱和灰青色配微暖灰绿漫光，右上角水纹经过四向 <code>linear-gradient</code> 羽化溶边，无任何矩形硬边界。
+        </p>
+        <div class="swatch-row">
+          <span class="swatch-pair">
+            <span class="swatch-dot" style="background: rgb(70, 100, 107)"></span>
+            <span class="swatch-dot" style="background: rgb(114, 121, 117)"></span>
+          </span>
+          <span>start rgb(70,100,107) → glow rgb(114,121,117)</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" data-name="05 · 檀木赤陶" data-start="rgb(79, 29, 11)" data-glow="rgb(91, 55, 23)" data-dot="rgb(119, 44, 18)">
+      <div class="chapter-inner">
+        <div class="chapter-eyebrow">Chapter 04</div>
+        <h2 class="chapter-title">二十周年图书 · 檀木赤陶</h2>
+        <p class="chapter-desc">
+          深赤褐底色向暖琥珀棕漫射（<code>rgb(79,29,11) → rgb(91,55,23)</code>），搭配 <code>rgb(255,230,155)</code> 淡金标题与 4% 胶片颗粒，消除渐变色带。
+        </p>
+        <div class="swatch-row">
+          <span class="swatch-pair">
+            <span class="swatch-dot" style="background: rgb(79, 29, 11)"></span>
+            <span class="swatch-dot" style="background: rgb(91, 55, 23)"></span>
+          </span>
+          <span>start rgb(79,29,11) → glow rgb(91,55,23)</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <aside class="hud" aria-label="氛围背景控制">
+    <div class="hud-dots" id="hud-dots"></div>
+    <span class="hud-meta tabular-nums" id="hud-meta">t = 0.00</span>
+    <button type="button" class="hud-toggle" id="toggle-waves" aria-pressed="true">水纹</button>
+    <button type="button" class="hud-toggle" id="toggle-grain" aria-pressed="true">颗粒</button>
+  </aside>
+
+  <script>
+    const root = document.documentElement;
+    const layer = document.getElementById("ambient-layer");
+    const badge = document.getElementById("chapter-badge");
+    const hudDots = document.getElementById("hud-dots");
+    const hudMeta = document.getElementById("hud-meta");
+    const sections = Array.from(document.querySelectorAll(".chapter"));
+    const reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const dotButtons = sections.map((sec) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "hud-dot";
+      btn.style.background = sec.dataset.dot;
+      btn.title = sec.dataset.name;
+      btn.setAttribute("aria-label", `跳转到 ${sec.dataset.name}`);
+      btn.addEventListener("click", () => {
+        sec.scrollIntoView({ behavior: reducedQuery.matches ? "auto" : "smooth" });
+      });
+      hudDots.appendChild(btn);
+      return btn;
+    });
+
+    const updateAmbient = () => {
+      const vh = window.innerHeight || 1;
+      const scrollY = window.scrollY;
+
+      let activeIndex = 0;
+      for (let i = 0; i < sections.length; i++) {
+        if (sections[i].offsetTop <= scrollY + vh * 0.45) {
+          activeIndex = i;
+        }
+      }
+
+      const cur = sections[activeIndex];
+      const nxt = sections[Math.min(activeIndex + 1, sections.length - 1)];
+      const span = Math.max(nxt.offsetTop - cur.offsetTop, 1);
+      const rawT = activeIndex === sections.length - 1 ? 0 : (scrollY - cur.offsetTop) / span;
+      const t = Math.max(0, Math.min(1, rawT));
+      const blend = reducedQuery.matches ? 0 : t * t * (3 - 2 * t);
+
+      root.style.setProperty("--color-start", cur.dataset.start);
+      root.style.setProperty("--color-glow", cur.dataset.glow);
+      root.style.setProperty("--next-start", nxt.dataset.start);
+      root.style.setProperty("--next-glow", nxt.dataset.glow);
+      root.style.setProperty("--blend", blend.toFixed(3));
+
+      if (!reducedQuery.matches) {
+        const waveShift = -(scrollY * 0.03) % 120;
+        root.style.setProperty("--wave-shift", `${waveShift.toFixed(1)}px`);
+      }
+
+      badge.textContent = cur.dataset.name;
+      hudMeta.textContent = `t = ${blend.toFixed(2)}`;
+      dotButtons.forEach((btn, i) => {
+        btn.setAttribute("aria-current", i === activeIndex ? "true" : "false");
+      });
+    };
+
+    let rafId = 0;
+    const schedule = () => {
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        updateAmbient();
+      });
+    };
+
+    const bindToggle = (id, attr) => {
+      const btn = document.getElementById(id);
+      btn.addEventListener("click", () => {
+        const next = btn.getAttribute("aria-pressed") !== "true";
+        btn.setAttribute("aria-pressed", String(next));
+        layer.dataset[attr] = next ? "on" : "off";
+      });
+    };
+    bindToggle("toggle-waves", "waves");
+    bindToggle("toggle-grain", "grain");
+
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
+    reducedQuery.addEventListener("change", updateAmbient);
+
+    updateAmbient();
+  </script>
+</body>
+</html>
