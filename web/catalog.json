@@ -1,5 +1,31 @@
 [
   {
+    "slug": "editorial-ending-credits",
+    "title": "Editorial Ending Credits",
+    "summary": "电影片尾字幕式收束页：纯黑压顶 + 底部深松绿反光、等宽分散对齐宋体逐行渐显与实体周边收尾卡片，参考豆瓣 2026 年度读书榜单结尾。",
+    "tags": [
+      "typography",
+      "scroll",
+      "reveal",
+      "editorial",
+      "dark-mode"
+    ],
+    "created": "2026-12-16"
+  },
+  {
+    "slug": "museum-badge-matrix",
+    "title": "Museum Badge Matrix",
+    "summary": "展馆铭牌式 10×2 出版方圆角方标矩阵与 10×2 贡献者圆形头像墙：宽留白矩阵、聚光灯悬停衰减与手写淡金感谢语，参考豆瓣 2026 年度读书榜单。",
+    "tags": [
+      "layout",
+      "grid",
+      "logo-wall",
+      "avatars",
+      "dark-mode"
+    ],
+    "created": "2026-12-16"
+  },
+  {
     "slug": "scroll-ambient-transition",
     "title": "Scroll Ambient Transition",
     "summary": "随滚动无硬切缝过渡的全屏章节氛围背景：三层叠加渐变、四向暗角、流动水纹与顶部消融遮罩，参考豆瓣 2026 年度读书榜单。",
@@ -35,6 +61,19 @@
       "sticky",
       "navigation",
       "editorial"
+    ],
+    "created": "2026-12-16"
+  },
+  {
+    "slug": "tribute-portrait-wall",
+    "title": "Tribute Portrait Wall",
+    "summary": "「致敬」纪念肖像墙与 4-4-2 居中收尾作者栅格：深松绿到海雾蓝灰的跨色相沉静底色、花枝中英标题与复古人像卡片，参考豆瓣 2026 年度读书榜单。",
+    "tags": [
+      "layout",
+      "grid",
+      "editorial",
+      "portrait",
+      "dark-mode"
     ],
     "created": "2026-12-16"
   },
