@@ -1,0 +1,18 @@
+web/entries/editorial-ending-credits/index.html
+  h_407642ed4ce5a5 300,314
+web/entries/museum-badge-matrix/index.html
+  h_407642ed4ce5a5 406,409,413,416
+web/entries/sticky-dot-ranking/index.html
+  h_407642ed4ce5a5 663,671,674,684
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a42c03b871edc0a7c61e33b1b6803b5fa4e1bff8",
+  "prompts": {},
+  "humans": {
+    "h_407642ed4ce5a5": {
+      "author": "haotrr <haotrrdot@gmail.com>"
+    }
+  }
+}
