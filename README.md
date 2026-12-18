@@ -35,6 +35,8 @@ npm run catalog                      # 重新生成 web/catalog.json
 
 每个条目都是独立的 HTML 页面，可直接复制到其他项目使用。`notes.md` 记录原理、要点、兼容性和参考资料。
 
+线上地址：<https://haotrr.design/lab/>。`npm run deploy` 会把 `web/` 同步到服务器的 `/var/www/lab/`，由 Caddy 在 `/lab/` 路径下提供。站点部署在子路径下，所以条目里引用资源只能用相对路径（如 `../../shared/base.css`），不要用以 `/` 开头的绝对路径。
+
 ## macOS
 
 需要 Xcode 16+ / Swift 6，macOS 15+。
