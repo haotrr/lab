@@ -1,0 +1,19 @@
+README.md
+  s_4e2a7c9615bdca::t_bf9349061c2682 38-39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "5f9f1b9604d2944c93034038a17c35084259386e",
+  "prompts": {},
+  "sessions": {
+    "s_4e2a7c9615bdca": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "09d79f02-15f0-4398-b9e6-15316305fe77",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "haotrr <haotrrdot@gmail.com>"
+    }
+  }
+}
